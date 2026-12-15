@@ -67,7 +67,16 @@ function Logo() {
 }
 
 type Connection = { url: string; key: string };
-export default function Workspace({ view: v, realtime }: { view: View; realtime?: Connection }) {
+export default function Workspace({
+  view: v,
+  realtime,
+  local = false,
+}: {
+  view: View;
+  realtime?: Connection;
+  local?: boolean;
+}) {
+  const simulated = !local && !realtime;
   const { me, requests, notices, versions } = v;
   const requester = me.role === 'Pemohon',
     admin = me.role === 'Admin';
@@ -230,7 +239,7 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
         </nav>
         <div className="skyline" aria-hidden="true" />
         <div className="account">
-          {!realtime ? (
+          {simulated ? (
             <label>
               Akun demo
               <select value={me.id} onChange={(e) => start(() => change('actor', e.target.value))}>
@@ -469,8 +478,8 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
             )}
           </section>
         )}
-        {screen === 'account' && <AccountSettings view={v} />}
-        {screen === 'team' && <Team view={v} demo={!realtime} />}
+        {screen === 'account' && <AccountSettings view={v} local={local} />}
+        {screen === 'team' && <Team view={v} demo={simulated} />}
         {screen === 'summary' && (
           <Report
             view={v}

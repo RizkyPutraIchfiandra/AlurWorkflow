@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { client, demoMode, run } from '../lib/server';
 import { command, type Command } from '../lib/model';
 import { savePurchase } from '../lib/files';
+import { localAccounts, signInLocal, signOutLocal, spaceCookie } from '../lib/postgres';
 
 export async function save(actor: string, space: string, input: Command, files?: FormData) {
   const parsed = command.safeParse(input);
@@ -33,10 +34,16 @@ export async function switchTo(kind: 'actor' | 'space', id: string) {
   )
     return;
   if (kind === 'space' && !current.spaces.some((w) => w.id === id)) return;
-  (await cookies()).set(kind, id, { httpOnly: true, sameSite: 'lax', path: '/' });
+  (await cookies()).set(kind === 'space' ? spaceCookie : kind, id, {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+  });
   redirect('/');
 }
 export async function login(data: FormData) {
+  if (localAccounts()) redirect((await signInLocal(data, false)) ? '/' : '/akun?error=1');
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY) redirect('/akun');
   const db = await client();
   const { error } = await db.auth.signInWithPassword({
     email: String(data.get('email')),
@@ -47,8 +54,9 @@ export async function login(data: FormData) {
 }
 export async function logout() {
   const jar = await cookies();
-  jar.delete('space');
-  jar.delete('actor');
-  if (!(await demoMode()) && process.env.SUPABASE_URL) await (await client()).auth.signOut();
+  jar.delete(spaceCookie);
+  if (await demoMode()) jar.delete('actor');
+  if (localAccounts()) await signOutLocal();
+  else if (!(await demoMode()) && process.env.SUPABASE_URL) await (await client()).auth.signOut();
   redirect('/');
 }

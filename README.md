@@ -8,6 +8,23 @@ Alur mengelola pengajuan pembelian, cuti, lembur, reimbursement, perjalanan dina
 
 Dashboard publik `/dashboard` memakai PGlite di memori browser. Setiap tab mendapat data contoh sendiri tanpa login. Pengajuan, lampiran dan perubahan di sini hilang saat halaman dimuat ulang atau tab ditutup. `npm run dev` dan `npm run build` menyiapkan aset browser dari paket terpasang. Aktivasi ruang kerja bersama memerlukan [Supabase dan konfigurasi email](docs/04-supabase.md).
 
+## Akun permanen di Windows
+
+Di Windows x64 dengan Node.js 24, jalankan dari PowerShell:
+
+```powershell
+Set-Location 'D:\My Project\Alur'
+npx.cmd --yes pnpm@10.28.2 install --frozen-lockfile
+npm.cmd run build
+npm.cmd run local
+```
+
+Buka [Buat akun](http://127.0.0.1:3101/akun?mode=signup) atau [Masuk](http://127.0.0.1:3101/akun). Setelah komputer dinyalakan ulang, cukup `npm.cmd run local` dari folder proyek. Setelah mengubah kode, hentikan aplikasi dan jalankan build ulang. [Panduan undangan](docs/06-panduan.md#akun-postgresql-lokal).
+
+Saat pertama dijalankan, `scripts/local.mjs` memasang PostgreSQL 17.12 portabel, membuat database kosong dan menyimpan konfigurasi dalam `.alur-pg/`. Server web dan database hanya mendengarkan di `127.0.0.1`, masing-masing port 3101 dan 55432. Akun memakai kata sandi minimal 10 karakter dan sesi tujuh hari. Email hanya untuk identitas lokal, tanpa pengiriman email atau pemulihan kata sandi. Tenggat diperiksa saat membaca data. Vercel tidak memakai database ini.
+
+Untuk cadangan, hentikan web dengan `Ctrl+C`, lalu jalankan `npm.cmd run local:stop`. Setelah PostgreSQL berhenti, salin seluruh `.alur-pg/` beserta `data/`, lampiran `files/` (jika ada) dan kedua `.key` ke penyimpanan privat. Jangan membagikan atau memasukkan folder ini ke Git. Jangan campur dengan data demo. `npm.cmd run local:test` memakai database terpisah di `.alur-pg-test/` dan port 55433 serta 3113.
+
 ## Menjalankan demo di Windows
 
 Gunakan Node.js 24 dan PowerShell. Untuk instalasi pertama, jalankan perintah berikut dari folder proyek. Jika dependensi sudah terpasang, cukup jalankan perintah terakhir.

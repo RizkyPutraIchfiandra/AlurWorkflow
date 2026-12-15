@@ -2,6 +2,13 @@
 
 Untuk mencoba tanpa login, buka [dashboard demo](https://alur-workflow.vercel.app/dashboard). Data dan lampiran hanya ada di tab tersebut sampai halaman dimuat ulang atau tab ditutup. Untuk menyimpan data latihan lintas sesi, jalankan [demo lokal](../README.md#menjalankan-demo-di-windows). Langkah akun cloud berlaku setelah [konfigurasi staging](04-supabase.md).
 
+## Akun PostgreSQL lokal
+
+1. [Jalankan aplikasi lokal](../README.md#akun-permanen-di-windows), lalu pilih **Buat akun** di [Alur](http://127.0.0.1:3101/). Gunakan email dan kata sandi minimal 10 karakter. Simpan kata sandi karena tidak ada pemulihan via email di mode ini.
+2. Pembuat perusahaan mengisi nama perusahaan, nama admin dan zona waktu, lalu menekan **Buat ruang kerja**. Ruang kerja baru tidak berisi transaksi contoh.
+3. Di menu **Anggota**, admin mengisi email, nama dan peran. Tekan **Buat undangan**, lalu salin **Kode undangan** dan bagikan langsung hanya kepada pemilik email tersebut. Kode berlaku tujuh hari dan hanya bisa dipakai sekali.
+4. Pada komputer yang sama, penerima mendaftar atau masuk sesuai email di undangan, membuka **Punya undangan?**, lalu memasukkan kode. Jika sudah punya perusahaan, gunakan **Pengaturan**. Untuk berpindah akun, pilih **Keluar** lalu **Masuk**.
+
 ## Masuk dan pilih perusahaan
 
 1. **Demo publik dan lokal:** pilih perusahaan dan **Akun demo**. Pastikan nama dan peran di navigasi sudah berubah sebelum bertindak. Di ponsel, buka menu untuk melihat pilihan tersebut.

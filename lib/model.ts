@@ -124,7 +124,7 @@ export type Item = {
   }[];
 };
 export type View = {
-  invites: { email: string; name: string; role: string; expires: string }[];
+  invites: { email: string; name: string; role: string; expires: string; code?: string }[];
   durations: { request: string; step: number; hours: number; open: boolean }[];
   now: string;
   me: Member;

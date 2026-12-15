@@ -422,8 +422,7 @@ input[type='radio'] {
 }
 @media screen {
   .empty::before,
-  .preview::before,
-  #video h2::after {
+  .preview::before {
     content: '';
     display: block;
     width: min(100%, 260px);
@@ -779,11 +778,24 @@ input[type='radio'] {
   align-items: center;
   min-height: 95svh;
   gap: 54px;
+  font-size: 16px;
+}
+.gate .panel {
+  padding: clamp(24px, 3.4vw, 48px);
+  border: 0;
+  border-radius: 24px;
+}
+.gate h1 {
+  font-size: 36px;
+}
+.gate .primary {
+  min-height: 48px;
+  border-radius: 40px;
 }
 .intro {
-  color: #153650;
-  background: #f8fcff;
-  font-size: clamp(16px, 1.3vw, 21px);
+  --edge: max(5vw, calc(50vw - 630px));
+  background: var(--paper);
+  font-size: clamp(16px, 1.25vw, 19px);
 }
 .intro main {
   max-width: none;
@@ -791,19 +803,23 @@ input[type='radio'] {
 }
 .intro header,
 .intro footer,
-.intro section {
-  padding-inline: max(5vw, calc(50vw - 670px));
+.intro main > section {
+  padding-inline: var(--edge);
 }
 .intro header,
 .intro footer,
 .intro .word,
-.intro .start {
+.intro .entry,
+.intro .pitch-actions,
+.intro .pitch-actions a,
+.intro .try-demo {
   display: flex;
   align-items: center;
   gap: 24px;
 }
 .intro header {
-  height: 82px;
+  background: var(--sky);
+  height: 88px;
   margin: 0;
   flex-wrap: nowrap;
 }
@@ -820,6 +836,21 @@ input[type='radio'] {
   font-weight: 750;
   letter-spacing: -0.065em;
 }
+.intro .entry {
+  padding: 10px 18px;
+  min-height: 44px;
+  background: var(--paper);
+  border-radius: 50px;
+  gap: 6px;
+}
+.intro .pitch-actions {
+  flex-wrap: wrap;
+  gap: 12px 26px;
+}
+.intro .pitch-actions a {
+  gap: 9px;
+  min-height: 44px;
+}
 .word svg {
   color: var(--blue);
   width: 32px;
@@ -834,12 +865,14 @@ input[type='radio'] {
   gap: 12px;
 }
 .intro .try-demo {
-  margin-top: 16px;
+  min-height: 44px;
+  gap: 6px;
+  color: var(--blue);
   width: fit-content;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .intro header a[href='#tur'] {
     display: none;
   }
@@ -851,30 +884,35 @@ input[type='radio'] {
 }
 .intro a:hover,
 .intro button:hover {
-  transform: translateY(-2px);
   text-decoration: underline;
+  text-underline-offset: 5px;
 }
-.intro section {
+.intro main > section {
   display: grid;
   align-items: center;
   gap: 4vw;
   grid-template-columns: 1fr 1fr;
   padding-block: clamp(52px, 7vw, 140px);
 }
-.intro .cover {
-  padding-block: 2.5vw 5vw;
-  gap: 1vw;
-  grid-template-columns: 1fr 1.03fr;
+.intro main > .cover {
+  background: var(--sky);
+  padding-block: clamp(54px, 5.5vw, 90px) 0;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 5vw;
+  margin-bottom: 44px;
+}
+.intro .pitch {
+  padding-bottom: 7vw;
 }
 .intro h1,
 .intro h2 {
-  font-weight: 670;
-  line-height: 1.04;
-  letter-spacing: -0.055em;
+  font-weight: 740;
+  line-height: 1;
+  letter-spacing: -0.05em;
   text-wrap: balance;
 }
 .intro h1 {
-  font-size: clamp(42px, 5.95vw, 88px);
+  font-size: clamp(50px, 8.35vw, 118px);
 }
 .intro h2 {
   font-size: clamp(29px, 3.25vw, 50px);
@@ -885,23 +923,53 @@ input[type='radio'] {
   color: inherit;
   line-height: 1.55;
 }
-.intro .cover img {
-  width: 100%;
-  height: auto;
+.intro .pitch p {
+  font-size: clamp(18px, 1.45vw, 21px);
+  max-width: 42ch;
 }
 #simulasi {
+  position: relative;
+  background: var(--paper);
+  border-radius: 26px;
+  margin-bottom: -44px;
+  border: 6px solid var(--mint);
+  font-size: 16px;
+  scroll-margin-top: 80px;
+}
+#simulasi .courier {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  top: -62px;
+  right: -4%;
+  width: min(40%, 186px);
+}
+.ticket-top,
+.ticket-route {
+  padding-inline: clamp(18px, 2.4vw, 36px);
+}
+.ticket-top {
   background: var(--mint);
-  padding-block: 4.5vw;
-  grid-template-columns: 0.95fr 1.05fr;
+  padding-block: 24px 8px;
+  border-radius: 20px 20px 0 0;
+}
+.ticket-route {
+  padding-block: 16px 8px;
 }
 #simulasi h2 {
-  margin-bottom: 28px;
+  font-size: clamp(20px, 1.7vw, 26px);
+  max-width: 65%;
+  margin-bottom: 14px;
+  letter-spacing: -0.03em;
 }
 #simulasi label {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  gap: 0;
   font-size: inherit;
+}
+#simulasi label b {
+  font-size: clamp(28px, 2.6vw, 40px);
+  letter-spacing: -0.04em;
+  color: var(--ink);
 }
 #simulasi input[type='range'] {
   background: transparent;
@@ -909,35 +977,70 @@ input[type='radio'] {
   padding: 0;
   accent-color: var(--blue);
   cursor: pointer;
+  min-height: 44px;
 }
 #simulasi ol {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  display: grid;
+  gap: 12px;
+  min-height: 228px;
 }
 #simulasi li {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: clamp(14px, 1.22vw, 20px);
-  font-weight: 610;
+  gap: 12px;
+}
+#simulasi .initials {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--sky);
+  font-size: 14px;
+  font-weight: 650;
+}
+#simulasi li:last-child .initials {
+  background: var(--mint);
+}
+#simulasi li div span,
+#simulasi .duration {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+#simulasi .duration {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: auto;
 }
 #simulasi li:not(:last-child):after {
-  content: '→';
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: calc(50% + 22px);
+  height: calc(100% - 32px);
+  background: var(--line);
+  width: 2px;
 }
 #simulasi p {
-  margin: 18px 0 0;
+  margin: 16px 0 0;
+  font-size: 15px;
+  min-height: 3.1em;
 }
 #tur {
-  grid-template-columns: 1fr 2.4fr;
+  grid-template-columns: 1fr 1.8fr;
 }
 #tur h2 {
   margin-bottom: 32px;
 }
 #tur button {
-  padding: 10px 0;
-  display: block;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 40px;
   text-align: left;
   color: var(--muted);
 }
@@ -945,13 +1048,14 @@ input[type='radio'] {
   color: var(--blue);
   font-weight: 650;
 }
-#tur > div:first-child button[aria-pressed='true']:before {
-  content: '→ ';
+#tur > div:first-child button[aria-pressed='true'] {
+  background: var(--sky);
 }
 #tur .tour-gallery > a img {
   width: 100%;
   height: auto;
-  outline: 12px solid var(--sky);
+  border-radius: 16px;
+  outline: 10px solid var(--sky);
 }
 #tur .thumbnails {
   display: grid;
@@ -962,43 +1066,31 @@ input[type='radio'] {
 #tur .thumbnails button {
   padding: 0;
   margin: 0;
-  border: 2px solid var(--line);
-  border-radius: 7px;
+  opacity: 0.75;
+  border-radius: 10px;
   overflow: hidden;
 }
 #tur .thumbnails button[aria-pressed='true'] {
-  border-color: var(--blue);
+  outline: 3px solid var(--blue);
+  opacity: 1;
 }
 #tur .thumbnails img {
   width: 100%;
   height: auto;
 }
 #video {
-  display: block;
-  background: var(--peach);
+  background: var(--mint);
+  grid-template-columns: 1.8fr 1fr;
 }
-#video h2 {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  max-width: 980px;
-  margin-inline: auto;
-}
-#video h2::after {
-  flex: none;
-  width: clamp(95px, 17vw, 225px);
-  transform: scaleX(-1);
+#video a {
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 #video video {
+  grid-area: 1 / 1;
   height: auto;
-  margin: 40px auto 0;
-  max-width: 100%;
-  width: 980px;
-}
-#video p {
-  max-width: 70ch;
-  margin: 26px auto 0;
+  width: 100%;
+  border-radius: 16px;
 }
 .intro footer {
   background: var(--ink);
@@ -1006,23 +1098,43 @@ input[type='radio'] {
   justify-content: space-between;
   padding-block: 45px;
 }
-.intro footer b {
-  font-size: 36px;
+.intro footer a:first-child {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: clamp(32px, 5vw, 76px);
   letter-spacing: -0.05em;
 }
+.intro footer a:focus-visible {
+  outline-color: white;
+}
 @media (prefers-reduced-motion: no-preference) {
+  #simulasi .courier {
+    animation: dispatch 0.85s ease-out both;
+  }
+  @keyframes dispatch {
+    from {
+      opacity: 0;
+      transform: translate(-32px, 8px) rotate(-8deg);
+    }
+  }
+  .intro a svg {
+    transition: transform 180ms ease;
+  }
+  .intro a:hover svg {
+    transform: translate(2px, -2px);
+  }
   .intro .cover h1,
   .intro .cover p,
-  .intro .cover img,
-  .intro .start,
-  .intro header,
+  .intro .pitch-actions a,
+  .intro header a,
+  .ticket-top,
   .intro li,
   #tur img,
   .flight {
     animation: arrive 0.56s ease-out both;
   }
-  .intro .cover p,
-  .intro .cover img {
+  .intro .cover p {
     animation-delay: 100ms;
   }
   .intro .start,
@@ -1049,10 +1161,9 @@ input[type='radio'] {
     font-size: 24px;
   }
   .gate,
-  .intro section,
   #tur,
-  #simulasi,
-  .intro .cover {
+  #video,
+  .intro main > .cover {
     grid-template-columns: 1fr;
     gap: 26px;
   }
@@ -1060,15 +1171,49 @@ input[type='radio'] {
     max-width: 300px;
     margin: auto;
   }
-  .intro .cover {
-    padding-block: 38px;
+  .intro main > .cover {
+    padding-block: 26px 0;
+    gap: 62px;
   }
-  .intro .cover img {
-    max-width: 460px;
-    justify-self: center;
+  .intro .pitch {
+    padding: 0;
+  }
+  .intro .pitch p {
+    margin: 20px 0;
+  }
+  .intro .wide-link {
+    display: none;
+  }
+  .intro .entry {
+    padding: 8px 12px;
+  }
+  .intro footer {
+    flex-wrap: wrap;
+  }
+  #video video {
+    grid-area: auto;
+  }
+  #tur {
+    padding-top: 84px;
+  }
+  #tur h2 {
+    margin-bottom: 18px;
+  }
+  #tur .tour-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  #tur .tour-options button {
+    padding: 10px 8px;
+    justify-content: center;
+    gap: 6px;
+  }
+  #tur .tour-options svg {
+    display: none;
   }
   .intro h1 {
-    font-size: clamp(38px, 10.5vw, 65px);
+    font-size: clamp(46px, 15.6vw, 88px);
   }
   .intro header {
     gap: 15px;
@@ -1082,15 +1227,10 @@ input[type='radio'] {
   .word svg {
     width: 22px;
   }
-  #simulasi {
-    padding-block: 42px;
-  }
-  #simulasi ol {
-    justify-content: start;
-  }
-  #tur button {
-    display: inline-block;
-    margin-right: 16px;
+  #simulasi .courier {
+    width: min(39%, 156px);
+    top: -48px;
+    right: -3%;
   }
   #tur p {
     margin-bottom: 10px;
@@ -1103,6 +1243,28 @@ input[type='radio'] {
   }
   .split:not(:has(.queue)) > section + section {
     margin-top: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .gate > img {
+    display: none;
+  }
+  .gate {
+    min-height: auto;
+    padding: 20px 14px;
+  }
+  #simulasi .duration svg {
+    display: none;
+  }
+  #simulasi li {
+    font-size: 14px;
+    gap: 8px;
+  }
+  #simulasi .duration {
+    font-size: 13px;
+  }
+  .intro .pitch-actions {
+    gap: 6px 16px;
   }
 }
 @media print {

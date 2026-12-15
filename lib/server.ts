@@ -2,10 +2,12 @@ import { cookies, headers } from 'next/headers';
 import { createServerClient } from '@supabase/ssr';
 import type { Command, View } from './model';
 import type { openLocal } from './local';
+import { localAccounts, pgDirectory, pgWorkspace, spaceCookie } from './postgres';
 
 const shared = globalThis as typeof globalThis & { alurDb?: ReturnType<typeof openLocal> };
 export async function demoMode() {
-  if (process.env.SUPABASE_URL || process.env.SUPABASE_PUBLISHABLE_KEY) return false;
+  if (localAccounts() || process.env.SUPABASE_URL || process.env.SUPABASE_PUBLISHABLE_KEY)
+    return false;
   const host = (await headers()).get('host') ?? '';
   return (
     (process.env.NODE_ENV === 'development' || process.env.ALUR_TEST === '1') &&
@@ -28,6 +30,7 @@ export async function client() {
   });
 }
 export async function directory(w: string | null, cmd: Record<string, unknown>): Promise<string> {
+  if (localAccounts()) return pgDirectory(w, cmd);
   if (await demoMode()) {
     const { key, openLocal, localDirectory } = await import('./local');
     shared.alurDb ??= openLocal(process.env.ALUR_TEST === '1' ? 'memory://' : '.alur-data');
@@ -44,7 +47,8 @@ export async function directory(w: string | null, cmd: Record<string, unknown>):
 }
 export async function run(cmd?: Command, activeSpace?: string): Promise<View> {
   const jar = await cookies();
-  const w = activeSpace ?? jar.get('space')?.value ?? null;
+  const w = activeSpace ?? jar.get(spaceCookie)?.value ?? null;
+  if (localAccounts()) return pgWorkspace(w, cmd);
   if (await demoMode()) {
     const { key, openLocal, localCall } = await import('./local');
     shared.alurDb ??= openLocal(process.env.ALUR_TEST === '1' ? 'memory://' : '.alur-data');

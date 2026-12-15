@@ -63,7 +63,7 @@ function Zone({ value = 'Asia/Jakarta' }) {
     </label>
   );
 }
-export function Onboard() {
+export function Onboard({ local = false }: { local?: boolean }) {
   return (
     <div className="stack">
       <h2>Daftarkan perusahaan</h2>
@@ -82,7 +82,7 @@ export function Onboard() {
         <summary>Punya undangan?</summary>
         <Action op="accept" button="Terima undangan">
           <label>
-            ID ruang kerja
+            {local ? 'Kode undangan' : 'ID ruang kerja'}
             <input name="space" required pattern="[a-fA-F0-9-]{36}" />
           </label>
         </Action>
@@ -102,7 +102,7 @@ export function Avatar({ person }: { person: string }) {
   );
 }
 
-export function AccountSettings({ view: v }: { view: View }) {
+export function AccountSettings({ view: v, local }: { view: View; local: boolean }) {
   const space = v.spaces.find((s) => s.id === v.me.space)!;
   return (
     <div className="split">
@@ -121,10 +121,12 @@ export function AccountSettings({ view: v }: { view: View }) {
             Nama tampilan
             <input name="name" maxLength={80} defaultValue={v.me.name} required />
           </label>
-          <label className="row">
-            <input name="mail" type="checkbox" defaultChecked={v.me.mail} />
-            Notifikasi email (cloud)
-          </label>
+          {!local && (
+            <label className="row">
+              <input name="mail" type="checkbox" defaultChecked={v.me.mail} />
+              Notifikasi email (cloud)
+            </label>
+          )}
         </Action>
         {v.me.role === 'Admin' && (
           <>
@@ -140,7 +142,7 @@ export function AccountSettings({ view: v }: { view: View }) {
         )}
       </section>
       <section className="panel inset">
-        <Onboard />
+        <Onboard local={local} />
       </section>
     </div>
   );
@@ -240,14 +242,21 @@ export function Team({ view: v, demo }: { view: View; demo: boolean }) {
               <Person v={v} demo={false} />
             </details>
           )}
-          {v.invites.length > 0 && (
-            <>
-              <p>
-                Bagikan ID ini kepada penerima. Penerima harus masuk ke akun dengan email yang sama
-                dalam tujuh hari.
-              </p>
-              <b>{v.me.space}</b>
-            </>
+          {v.invites[0]?.code ? (
+            <p>
+              Bagikan setiap kode hanya kepada penerimanya. Kode berlaku tujuh hari untuk email yang
+              tertera.
+            </p>
+          ) : (
+            v.invites.length > 0 && (
+              <>
+                <p>
+                  Bagikan ID ini kepada penerima. Penerima harus masuk ke akun dengan email yang
+                  sama dalam tujuh hari.
+                </p>
+                <b>{v.me.space}</b>
+              </>
+            )
           )}
           {v.invites.map((i) => (
             <Action key={i.email} op="revoke" view={v} button="Cabut undangan">
@@ -255,6 +264,12 @@ export function Team({ view: v, demo }: { view: View; demo: boolean }) {
               <span>
                 {i.email} · {i.role}
               </span>
+              {i.code && (
+                <label>
+                  Kode undangan
+                  <input readOnly value={i.code} onFocus={(e) => e.target.select()} />
+                </label>
+              )}
             </Action>
           ))}
         </section>

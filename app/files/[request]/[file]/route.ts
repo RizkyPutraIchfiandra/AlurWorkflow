@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { client, demoMode, run } from '../../../../lib/server';
 import { localFiles } from '../../../../lib/files';
+import { localAccounts } from '../../../../lib/postgres';
 
 export async function GET(
   _: Request,
@@ -18,7 +19,7 @@ export async function GET(
       item?.events.flatMap((e) => e.snapshot?.files ?? []).find((f) => f.id === file);
     if (!info) return missing();
     const path = `${view.me.space}/${request}/${file}`;
-    if (!(await demoMode())) {
+    if (!localAccounts() && !(await demoMode())) {
       const db = await client();
       const { data } = await db.storage
         .from('request-attachments')
