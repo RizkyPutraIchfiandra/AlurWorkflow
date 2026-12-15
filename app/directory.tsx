@@ -1,5 +1,6 @@
 'use client';
-import { useState, useTransition } from 'react';
+import { useContext, useState, useTransition } from 'react';
+import { Demo } from './demo-context';
 import { useRouter } from 'next/navigation';
 import { manage } from './account-actions';
 import { stages, type View, type Member } from '../lib/model';
@@ -18,6 +19,7 @@ function Action({
   const [message, setMessage] = useState('');
   const [busy, start] = useTransition();
   const router = useRouter();
+  const demo = useContext(Demo);
   return (
     <form
       className="stack"
@@ -32,11 +34,11 @@ function Action({
         }
         start(async () => {
           setMessage('');
-          const error = await manage(data);
+          const error = await (demo?.manage ?? manage)(data);
           setMessage(error || 'Tersimpan.');
           if (!error) {
             if (op === 'demo' || op === 'invite') form.reset();
-            router.refresh();
+            if (!demo) router.refresh();
           }
         });
       }}

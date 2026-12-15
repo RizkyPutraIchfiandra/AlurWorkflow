@@ -1,10 +1,10 @@
 # Panduan pengguna Alur
 
-Untuk melihat contoh tanpa akun, buka [tur produk](https://alur-workflow.vercel.app/). Untuk berlatih dengan data simulasi, jalankan [demo lokal](../README.md#menjalankan-demo-di-windows). Langkah akun cloud berlaku setelah [konfigurasi staging](04-supabase.md).
+Untuk mencoba tanpa login, buka [dashboard demo](https://alur-workflow.vercel.app/dashboard). Data dan lampiran hanya ada di tab tersebut sampai halaman dimuat ulang atau tab ditutup. Untuk menyimpan data latihan lintas sesi, jalankan [demo lokal](../README.md#menjalankan-demo-di-windows). Langkah akun cloud berlaku setelah [konfigurasi staging](04-supabase.md).
 
 ## Masuk dan pilih perusahaan
 
-1. **Demo lokal:** pilih perusahaan dan **Akun demo**. Pastikan nama dan peran di navigasi sudah berubah sebelum bertindak. Di ponsel, buka menu untuk melihat pilihan tersebut.
+1. **Demo publik dan lokal:** pilih perusahaan dan **Akun demo**. Pastikan nama dan peran di navigasi sudah berubah sebelum bertindak. Di ponsel, buka menu untuk melihat pilihan tersebut.
 2. **Cloud:** daftar di `/akun?mode=signup` dengan kata sandi minimal 10 karakter. Verifikasi melalui email. Bila lupa kata sandi, minta tautan pemulihan dari halaman masuk lalu tetapkan kata sandi baru.
 3. Jika diundang, masuk dengan alamat email yang terdaftar pada undangan. Buka **Punya undangan?** saat pertama masuk atau dari **Pengaturan**. Masukkan ID ruang kerja dari admin lalu pilih **Terima undangan**.
 4. Untuk membuat perusahaan, isi **Daftarkan perusahaan**. Pembuat menjadi Admin. Pilih zona waktu perusahaan dan periksa nama ruang kerja di navigasi.

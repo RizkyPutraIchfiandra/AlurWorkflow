@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState, useTransition } from 'react';
+import { useContext, useEffect, useState, useTransition } from 'react';
+import { Demo } from './demo-context';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -80,6 +81,8 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
   const [feedback, setFeedback] = useState('');
   const [pending, start] = useTransition();
   const router = useRouter();
+  const demo = useContext(Demo);
+  const change = demo?.switchTo ?? switchTo;
   const active = requests.filter((r) => r.task?.assignee === me.id);
   const queue = screen === 'queue';
   const pool = queue
@@ -126,10 +129,13 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
   }, [url, publicKey, me.id, router]);
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!document.hidden) router.refresh();
+      if (!document.hidden) {
+        if (demo) void demo.refresh();
+        else router.refresh();
+      }
     }, 60000);
     return () => clearInterval(timer);
-  }, [router]);
+  }, [demo, router]);
   function go(page: Screen, id = '') {
     setScreen(page);
     select(id);
@@ -144,7 +150,9 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
       setError('');
       setFeedback('');
       try {
-        const failure = await save(me.id, me.space, cmd, files);
+        const failure = demo
+          ? await demo.save(cmd, files)
+          : await save(me.id, me.space, cmd, files);
         if (failure) {
           setError(failure);
           return;
@@ -164,7 +172,7 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
             read: '',
           }[cmd.op],
         );
-        router.refresh();
+        if (!demo) router.refresh();
       } catch {
         setError('Tidak dapat terhubung. Muat ulang untuk memeriksa status terakhir.');
       }
@@ -196,7 +204,7 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
           <select
             aria-label="Workspace"
             value={me.space}
-            onChange={(e) => start(() => switchTo('space', e.target.value))}
+            onChange={(e) => start(() => change('space', e.target.value))}
           >
             {v.spaces.map((s) => (
               <option key={s.id} value={s.id}>
@@ -225,10 +233,7 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
           {!realtime ? (
             <label>
               Akun demo
-              <select
-                value={me.id}
-                onChange={(e) => start(() => switchTo('actor', e.target.value))}
-              >
+              <select value={me.id} onChange={(e) => start(() => change('actor', e.target.value))}>
                 {v.members
                   .filter((m) => m.active)
                   .map((m) => (
@@ -253,6 +258,12 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
         </div>
       </aside>
       <main aria-busy={pending}>
+        {demo && (
+          <p className="demo-note">
+            <b>Dashboard demo</b> · Ganti peran lewat menu Akun demo. Data dan lampiran hanya di tab
+            ini, kembali ke awal saat halaman dimuat ulang.
+          </p>
+        )}
         <header className={`between ${list ? 'inbox-banner' : ''}`}>
           <div>
             <h1>{screens[screen]}</h1>
@@ -282,7 +293,7 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
               disabled={pending}
               onClick={() => {
                 setError('');
-                start(() => router.refresh());
+                start(() => (demo ? demo.refresh() : router.refresh()));
               }}
             >
               <RefreshCw size={16} />
@@ -489,6 +500,16 @@ function Detail({
   edit: () => void;
 }) {
   const [note, setNote] = useState('');
+  const demo = useContext(Demo);
+  const attachment = (f: Item['data']['files'][number]) => (
+    <a
+      key={f.id}
+      href={demo ? demo.files.get(f.id) : `/files/${r.id}/${f.id}`}
+      download={demo ? f.name : undefined}
+    >
+      {f.name}
+    </a>
+  );
   const [target, setTarget] = useState('');
   const { data, task } = r;
   const version = v.versions.find((ver) => ver.num === r.version)!;
@@ -541,11 +562,7 @@ function Detail({
       </div>
       <h3>Alasan pengajuan</h3>
       <p>{data.reason || '—'}</p>
-      {data.files.map((f) => (
-        <a key={f.id} href={`/files/${r.id}/${f.id}`}>
-          {f.name}
-        </a>
-      ))}
+      {data.files.map(attachment)}
       <h3>Alur persetujuan</h3>
       <ol className="track">
         {steps.map((s, i) => {
@@ -660,11 +677,7 @@ function Detail({
               {e.snapshot.title} {cfg.billable && money(e.snapshot.amount)}
               <p>{e.snapshot.reason}</p>
               {e.snapshot.extra.join(' · ')}
-              {e.snapshot.files.map((f) => (
-                <a key={f.id} href={`/files/${r.id}/${f.id}`}>
-                  {f.name}
-                </a>
-              ))}
+              {e.snapshot.files.map(attachment)}
             </details>
           )}
         </div>

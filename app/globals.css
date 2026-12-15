@@ -258,6 +258,14 @@ header p {
   background: #edf2f8;
   border-radius: 6px;
 }
+.demo-note {
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--mint);
+  color: var(--ink);
+  font-size: 13px;
+}
 .panel {
   background: var(--paper);
   border: 1px solid var(--line);
@@ -823,6 +831,23 @@ input[type='radio'] {
   padding: 15px 25px;
   border-radius: 60px;
   width: fit-content;
+  gap: 12px;
+}
+.intro .try-demo {
+  margin-top: 16px;
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 360px) {
+  .intro header a[href='#tur'] {
+    display: none;
+  }
+}
+@media print {
+  .demo-note {
+    display: none;
+  }
 }
 .intro a:hover,
 .intro button:hover {

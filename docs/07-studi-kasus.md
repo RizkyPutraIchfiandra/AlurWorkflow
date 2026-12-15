@@ -27,7 +27,7 @@ Satu temuan saat uji regresi: pengalihan tugas yang sudah terlambat menghasilkan
 | Pemeriksaan | Hasil dan batas interpretasi |
 |---|---|
 | `npm.cmd test` | 17 tes lulus. Termasuk ketujuh templat bersama tes browser, versi, hak keputusan, pengalihan, antrean email simulasi dan pemulihan lokal. |
-| `npm.cmd run e2e` | 7 tes browser lulus, termasuk navigasi 390 px, lampiran, editor, isi XLSX dan pembuatan PDF. Satu skenario perekaman dijalankan terpisah. |
+| `npm.cmd run e2e` | 8 tes browser lulus, termasuk akses dashboard dari tur, isolasi antartab, navigasi 390 px, lampiran, editor, isi XLSX dan pembuatan PDF. Satu skenario perekaman dijalankan terpisah. |
 | Aksesibilitas otomatis | axe menemukan 0 pelanggaran untuk tag `wcag2a`, `wcag2aa`, `wcag21aa` pada `/`, `/akun` dalam mode demo dan `/kenalan`. Audit manual pembaca layar belum dilakukan. |
 | Waktu navigasi | Lima pengukuran lokal hingga judul kotak masuk terlihat setelah pembaruan visual: 244, 202, 215, 216, 203 ms. Median 215 ms. Sampel kecil, satu browser, data simulasi; belum mengukur beban serentak produksi. |
 | [CI PostgreSQL](https://github.com/RizkyPutraIchfiandra/alur-workflow/actions/runs/49498400635) | Pada `f9e0bd5` dua koneksi mencoba memutuskan pengajuan yang sama. Basis awal dan hasil restore masing-masing memuat satu persetujuan, revisi 2, tanpa tugas terbuka atau undangan tersisa. |

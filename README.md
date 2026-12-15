@@ -1,12 +1,12 @@
 # Alur — Business Workflow Automation
 
-[Tur interaktif](https://alur-workflow.vercel.app/) · [Video demo](https://alur-workflow.vercel.app/alur.mp4) · [Studi kasus](docs/07-studi-kasus.md)
+[Buka dashboard demo](https://alur-workflow.vercel.app/dashboard) · [Tur interaktif](https://alur-workflow.vercel.app/) · [Video demo](https://alur-workflow.vercel.app/alur.mp4) · [Studi kasus](docs/07-studi-kasus.md)
 
 Alur mengelola pengajuan pembelian, cuti, lembur, reimbursement, perjalanan dinas, aset dan anggaran di beberapa perusahaan. Admin menyusun tahap dan kolom formulir tanpa kode. Pengajuan menyimpan versi proses saat dibuat.
 
 ![Kotak masuk dengan tugas aktif dan riwayat keputusan](public/inbox.jpg)
 
-Situs publik menampilkan simulasi dan data contoh. Ruang kerja penuh dapat dicoba secara lokal. Aktivasi cloud memerlukan [Supabase dan konfigurasi email](docs/04-supabase.md).
+Dashboard publik `/dashboard` memakai PGlite di memori browser. Setiap tab mendapat data contoh sendiri tanpa login. Pengajuan, lampiran dan perubahan di sini hilang saat halaman dimuat ulang atau tab ditutup. `npm run dev` dan `npm run build` menyiapkan aset browser dari paket terpasang. Aktivasi ruang kerja bersama memerlukan [Supabase dan konfigurasi email](docs/04-supabase.md).
 
 ## Menjalankan demo di Windows
 
@@ -31,7 +31,7 @@ Pada tampilan awal, **Andi Wijaya** memiliki enam tugas contoh di **Nusantara Te
 5. Bandingkan dengan total `10000000`. Pada aturan awal, persetujuan Manajer sudah cukup. Direktur baru diperlukan mulai `10000001`.
 6. Pilih **Admin · Rina Hartono** → **Desain alur**. Tambahkan kolom wajib atau ubah ambang, terbitkan versi baru dan buat pengajuan lain untuk melihat perbedaannya.
 
-**Dewi Sari** dan **Bagus Putra** adalah dua pemohon lain. Pergantian akun berlaku pada tab yang berbagi cookie. Untuk demonstrasi bersamaan gunakan profil browser yang berbeda.
+**Dewi Sari** dan **Bagus Putra** adalah dua pemohon lain. Khusus demo server lokal di `/`, pergantian akun berlaku pada tab yang berbagi cookie. Untuk demonstrasi bersamaan gunakan profil browser yang berbeda.
 
 ## Data dan arsitektur
 

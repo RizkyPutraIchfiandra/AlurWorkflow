@@ -27,7 +27,7 @@ export default async function Account({
           (await demoMode()) ? (
             <Link href="/">Buka akun demo lokal</Link>
           ) : (
-            <p>Ruang kerja belum terhubung ke Supabase.</p>
+            <Link href="/dashboard">Buka dashboard demo tanpa akun</Link>
           )
         ) : (
           <>

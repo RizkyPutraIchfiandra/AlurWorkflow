@@ -33,7 +33,7 @@ export default function Landing({ mode }: { mode: 'local' | 'cloud' | 'showcase'
         </Link>
         <a href="#tur">Tur produk</a>
         {mode === 'showcase' ? (
-          <a href="#video">Video demo ↗</a>
+          <Link href="/dashboard">Dashboard ↗</Link>
         ) : (
           <Link href={mode === 'local' ? '/' : '/akun'}>
             {mode === 'local' ? 'Buka aplikasi' : 'Masuk'} ↗
@@ -52,9 +52,12 @@ export default function Landing({ mode }: { mode: 'local' | 'cloud' | 'showcase'
               Dari cuti sampai belanja tim, Alur menunjukkan siapa yang perlu menyetujui dan kapan
               keputusannya ditunggu.
             </p>
-            <a className="start" href="#simulasi">
-              Coba simulasi <ArrowUpRight />
-            </a>
+            <div className="row flex-wrap gap-6">
+              <Link className="start" href="/dashboard">
+                Buka dashboard demo <ArrowUpRight />
+              </Link>
+              <a href="#simulasi">Simulasi nominal ↓</a>
+            </div>
           </div>
           <Image
             src="/pesawat.svg"
@@ -93,6 +96,9 @@ export default function Landing({ mode }: { mode: 'local' | 'cloud' | 'showcase'
                 : 'Sampai Rp10 juta, Manajer memberi persetujuan akhir.'}{' '}
               Finance menerima pemberitahuan.
             </p>
+            <Link className="try-demo" href="/dashboard">
+              Coba di dashboard →
+            </Link>
           </div>
         </section>
         <section id="tur">
