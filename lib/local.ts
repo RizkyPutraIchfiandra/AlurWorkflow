@@ -116,15 +116,37 @@ async function seed(tx: Transaction) {
 export async function openLocal(path = 'memory://') {
   const pg = new PGlite(path);
   const migration = await readFile('supabase/migrations/20261215000100_alur.sql', 'utf8');
+  const workflows = await readFile('supabase/migrations/20261215000300_workflows.sql', 'utf8');
+  const directory = await readFile('supabase/migrations/20261215000400_directory.sql', 'utf8');
   await pg.transaction(async (tx) => {
     const result = await tx.query("select 1 from pg_namespace where nspname='alur'");
-    if (result.rows.length) return;
-    await tx.exec(`create role authenticated; create schema auth;
+    if (!result.rows.length) {
+      await tx.exec(`create role authenticated; create schema auth;
       create function auth.uid() returns uuid language sql as $$ select current_setting('alur.actor')::uuid $$;`);
-    await tx.exec(migration);
-    await seed(tx);
+      await tx.exec(migration);
+      await seed(tx);
+    }
+    await tx.exec(workflows);
+    await tx.exec(directory);
   });
   return pg;
+}
+
+export async function localDirectory(
+  pg: PGlite,
+  actor: string,
+  space: string | null,
+  cmd: unknown,
+) {
+  return pg.transaction(async (tx) => {
+    await asUser(tx, actor);
+    await tx.exec("set local alur.demo='yes'");
+    const result = await tx.query<{ id: string }>(
+      'select public.alur_directory($1::uuid,$2::jsonb) as id',
+      [space, cmd],
+    );
+    return result.rows[0].id;
+  });
 }
 
 export function localCall(pg: PGlite, actor: string, space: string | null, cmd?: unknown) {

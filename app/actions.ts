@@ -43,7 +43,7 @@ export async function login(data: FormData) {
     password: String(data.get('password')),
   });
   (await cookies()).delete('space');
-  redirect(error ? '/?failed=1' : '/');
+  redirect(error ? '/akun?error=1' : '/');
 }
 export async function logout() {
   const jar = await cookies();

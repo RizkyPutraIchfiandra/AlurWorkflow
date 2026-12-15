@@ -27,6 +27,21 @@ export async function client() {
     },
   });
 }
+export async function directory(w: string | null, cmd: Record<string, unknown>): Promise<string> {
+  if (await demoMode()) {
+    const { key, openLocal, localDirectory } = await import('./local');
+    shared.alurDb ??= openLocal(process.env.ALUR_TEST === '1' ? 'memory://' : '.alur-data');
+    return localDirectory(
+      await shared.alurDb,
+      (await cookies()).get('actor')?.value ?? key(2),
+      w,
+      cmd,
+    );
+  }
+  const { data, error } = await (await client()).rpc('alur_directory', { w, cmd });
+  if (error) throw error;
+  return data;
+}
 export async function run(cmd?: Command, activeSpace?: string): Promise<View> {
   const jar = await cookies();
   const w = activeSpace ?? jar.get('space')?.value ?? null;

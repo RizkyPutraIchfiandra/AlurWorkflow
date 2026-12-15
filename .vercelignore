@@ -1,0 +1,11 @@
+.alur*/
+.env*
+.taste-skill/
+.playwright-mcp/
+test-results/
+playwright-report/
+docs/
+tests/
+.git/
+node_modules/
+.next/

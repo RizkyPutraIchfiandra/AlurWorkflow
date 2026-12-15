@@ -1,7 +1,7 @@
 import '@fontsource-variable/inter';
 import './globals.css';
 export const metadata = {
-  title: 'Alur · Persetujuan pembelian',
+  title: 'Alur · Persetujuan tim',
   description: 'Setiap pengajuan punya alurnya.',
 };
 export default function Layout({ children }: { children: React.ReactNode }) {

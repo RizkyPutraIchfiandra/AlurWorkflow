@@ -1,42 +1,17 @@
 import { client, demoMode, run } from '../lib/server';
-import { login, logout } from './actions';
+import { logout } from './actions';
+import { Onboard } from './directory';
 import Workspace from './workspace';
+import Landing from './kenalan/landing';
 
 export const dynamic = 'force-dynamic';
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ failed?: string }>;
-}) {
+export default async function Home() {
   const demo = await demoMode();
+  const url = process.env.SUPABASE_URL,
+    key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!demo) {
-    if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY)
-      return (
-        <main className="login panel">
-          <h1>Alur</h1>Konfigurasi Supabase diperlukan. Untuk demo lokal gunakan npm run dev.
-        </main>
-      );
-    const { data } = await (await client()).auth.getUser();
-    if (!data.user)
-      return (
-        <main className="login panel">
-          <h1>Masuk ke Alur</h1>
-          <form action={login} className="stack">
-            <label>
-              Email
-              <input name="email" type="email" required />
-            </label>
-            <label>
-              Kata sandi
-              <input name="password" type="password" required />
-            </label>
-            {(await searchParams).failed && (
-              <p role="alert">Login gagal. Periksa email dan kata sandi.</p>
-            )}
-            <button className="primary">Masuk</button>
-          </form>
-        </main>
-      );
+    if (!url || !key) return <Landing mode="showcase" />;
+    if (!(await (await client()).auth.getUser()).data.user) return <Landing mode="cloud" />;
   }
   const view = await run().catch((e) => {
     console.error('Gagal memuat Alur:', e.message);
@@ -44,16 +19,20 @@ export default async function Home({
   });
   if (!view)
     return (
-      <main className="login panel">
-        <h1>Workspace belum tersedia</h1>
-        <p>Periksa koneksi database dan keanggotaan akun.</p>
+      <main className="login panel stack">
+        <h1>Ruang kerja Alur</h1>
+        <p>Belum ada ruang kerja yang dapat dimuat.</p>
+        <Onboard />
         <form action={logout}>
           <button className="btn">Kembali ke akun awal</button>
         </form>
       </main>
     );
-  const realtime = demo
-    ? undefined
-    : { url: process.env.SUPABASE_URL!, key: process.env.SUPABASE_PUBLISHABLE_KEY! };
-  return <Workspace key={view.me.space + view.me.id} view={view} realtime={realtime} />;
+  return (
+    <Workspace
+      key={view.me.space + view.me.id}
+      view={view}
+      realtime={url && key ? { url, key } : undefined}
+    />
+  );
 }

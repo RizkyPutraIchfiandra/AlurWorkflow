@@ -1,0 +1,229 @@
+'use client';
+import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { manage } from './account-actions';
+import { stages, type View, type Member } from '../lib/model';
+
+function Action({
+  op,
+  view,
+  button,
+  children,
+}: {
+  op: string;
+  view?: View;
+  button: string;
+  children: React.ReactNode;
+}) {
+  const [message, setMessage] = useState('');
+  const [busy, start] = useTransition();
+  const router = useRouter();
+  return (
+    <form
+      className="stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const data = new FormData(form);
+        data.set('op', op);
+        if (view) {
+          data.set('actor', view.me.id);
+          data.set('space', view.me.space);
+        }
+        start(async () => {
+          setMessage('');
+          const error = await manage(data);
+          setMessage(error || 'Tersimpan.');
+          if (!error) {
+            if (op === 'demo' || op === 'invite') form.reset();
+            router.refresh();
+          }
+        });
+      }}
+    >
+      {children}
+      <button disabled={busy} className="primary">
+        {button}
+      </button>
+      {message && <p role="status">{message}</p>}
+    </form>
+  );
+}
+function Zone({ value = 'Asia/Jakarta' }) {
+  return (
+    <label>
+      Zona waktu
+      <select name="zone" defaultValue={value}>
+        {['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'].map((z) => (
+          <option key={z}>{z}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+export function Onboard() {
+  return (
+    <div className="stack">
+      <h2>Daftarkan perusahaan</h2>
+      <Action op="create" button="Buat ruang kerja">
+        <label>
+          Nama perusahaan
+          <input name="name" maxLength={80} required />
+        </label>
+        <label>
+          Nama admin
+          <input name="owner" required maxLength={80} />
+        </label>
+        <Zone />
+      </Action>
+      <details>
+        <summary>Punya undangan?</summary>
+        <Action op="accept" button="Terima undangan">
+          <label>
+            ID ruang kerja
+            <input name="space" required pattern="[a-fA-F0-9-]{36}" />
+          </label>
+        </Action>
+      </details>
+    </div>
+  );
+}
+export function AccountSettings({ view: v }: { view: View }) {
+  const space = v.spaces.find((s) => s.id === v.me.space)!;
+  return (
+    <div className="split">
+      <section className="panel inset stack">
+        <h2>Profil saya</h2>
+        <Action op="profile" view={v} button="Simpan profil">
+          <label>
+            Nama tampilan
+            <input name="name" maxLength={80} defaultValue={v.me.name} required />
+          </label>
+          <label className="row">
+            <input name="mail" type="checkbox" defaultChecked={v.me.mail} />
+            Notifikasi email (cloud)
+          </label>
+        </Action>
+        {v.me.role === 'Admin' && (
+          <>
+            <h2>Profil perusahaan</h2>
+            <Action op="company" view={v} button="Simpan perusahaan">
+              <label>
+                Nama ruang kerja
+                <input name="name" required defaultValue={space.name} maxLength={80} />
+              </label>
+              <Zone value={space.zone} />
+            </Action>
+          </>
+        )}
+      </section>
+      <section className="panel inset">
+        <Onboard />
+      </section>
+    </div>
+  );
+}
+function Person({ v, m, demo }: { v: View; m?: Member; demo: boolean }) {
+  const [role, change] = useState(m?.role ?? 'Pemohon');
+  return (
+    <Action
+      view={v}
+      op={m ? 'edit' : demo ? 'demo' : 'invite'}
+      button={m ? 'Simpan anggota' : demo ? 'Tambah akun demo' : 'Buat undangan'}
+    >
+      {m ? (
+        <>
+          <input type="hidden" name="id" value={m.id} />
+          <label className="row">
+            <input type="checkbox" name="active" defaultChecked={m.active} />
+            Aktif
+          </label>
+        </>
+      ) : (
+        !demo && (
+          <label>
+            Email
+            <input name="email" required type="email" />
+          </label>
+        )
+      )}
+      <label>
+        Nama anggota
+        <input name="name" required defaultValue={m?.name} maxLength={80} />
+      </label>
+      <label>
+        Peran
+        <select name="role" value={role} onChange={(e) => change(e.target.value)}>
+          {['Pemohon', ...stages, 'Finance', 'Admin'].map((r) => (
+            <option key={r}>{r}</option>
+          ))}
+        </select>
+      </label>
+      {role === 'Pemohon' && (
+        <label>
+          Atasan langsung
+          <select name="supervisor" defaultValue={m?.supervisor ?? ''} required>
+            <option value="">Pilih supervisor</option>
+            {v.members
+              .filter((x) => x.role === 'Supervisor' && x.active && x.id !== m?.id)
+              .map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+          </select>
+        </label>
+      )}
+    </Action>
+  );
+}
+export function Team({ view: v, demo }: { view: View; demo: boolean }) {
+  const admin = v.me.role === 'Admin';
+  return (
+    <div className={admin ? 'split' : 'form'}>
+      <section className="panel inset stack">
+        <h2>Direktori</h2>
+        {v.members.map((m) => {
+          const label = `${m.name} · ${m.role}${m.active ? '' : ' (nonaktif)'}`;
+          return admin && m.id !== v.me.id ? (
+            <details key={m.id}>
+              <summary>{label}</summary>
+              <Person v={v} demo={demo} m={m} />
+            </details>
+          ) : (
+            <p key={m.id}>{label}</p>
+          );
+        })}
+      </section>
+      {admin && (
+        <section className="panel inset stack">
+          <h2>{demo ? 'Tambah anggota simulasi' : 'Undang anggota'}</h2>
+          <Person v={v} demo={demo} />
+          {demo && (
+            <details>
+              <summary>Siapkan undangan</summary>
+              <Person v={v} demo={false} />
+            </details>
+          )}
+          {v.invites.length > 0 && (
+            <>
+              <p>
+                Bagikan ID ini kepada penerima. Penerima harus masuk ke akun dengan email yang sama
+                dalam tujuh hari.
+              </p>
+              <b>{v.me.space}</b>
+            </>
+          )}
+          {v.invites.map((i) => (
+            <Action key={i.email} op="revoke" view={v} button="Cabut undangan">
+              <input type="hidden" name="email" value={i.email} />
+              <span>
+                {i.email} · {i.role}
+              </span>
+            </Action>
+          ))}
+        </section>
+      )}
+    </div>
+  );
+}

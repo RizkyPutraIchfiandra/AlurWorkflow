@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import {
   code,
+  route,
+  edition,
   date,
   money,
   statuses,
@@ -31,6 +33,10 @@ import {
 } from '../lib/model';
 import { save, switchTo, logout } from './actions';
 import { Builder, RequestForm } from './forms';
+import { AccountSettings, Team } from './directory';
+import { Report } from './report';
+import Link from 'next/link';
+import Image from 'next/image';
 
 export type Send = (cmd: Command, files?: FormData) => void;
 const screens = {
@@ -39,9 +45,10 @@ const screens = {
   all: 'Pengajuan',
   summary: 'Ringkasan',
   notifications: 'Notifikasi',
-  settings: 'Aturan pembelian',
+  settings: 'Desain alur',
+  account: 'Pengaturan',
   team: 'Anggota',
-  form: 'Pengajuan pembelian',
+  form: 'Formulir pengajuan',
 };
 type Screen = keyof typeof screens;
 const name = (v: View, id: string | null) => v.members.find((m) => m.id === id)?.name ?? 'Sistem';
@@ -92,7 +99,7 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
   const rows = pool.filter(
     (r) =>
       (!filter || r.status === filter || (filter === 'late' && overdue(v, r))) &&
-      `${code(r)} ${r.data.title} ${name(v, r.owner)}`
+      `${code(r)} ${r.data.title} ${name(v, r.owner)} ${versions.find((x) => x.num === r.version)?.config.name}`
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
@@ -219,6 +226,10 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
           <small>Perusahaan</small>
           {nav('settings', <GitBranch />)}
           {nav('team', <UsersRound />)}
+          {nav('account', <Building2 />)}
+          <Link href="/kenalan" className="about-link">
+            Kenali Alur ↗
+          </Link>
         </nav>
         <div className="account">
           {!realtime ? (
@@ -252,7 +263,7 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
         </div>
       </aside>
       <main aria-busy={pending}>
-        <header className="between">
+        <header className={`between ${list ? 'inbox-banner' : ''}`}>
           <div>
             <h1>{screens[screen]}</h1>
             {list && (
@@ -265,6 +276,9 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
             )}
           </div>
           <div className="row">
+            {list && (
+              <Image className="flight" src="/pesawat.svg" alt="" width={155} height={115} />
+            )}
             {requester && list && versions.length > 0 && (
               <button className="primary" onClick={() => go('form')}>
                 <Plus size={16} />
@@ -358,7 +372,11 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
                   <strong>{r.data.title}</strong>
                   <span className="between">
                     <span>{name(v, r.owner)}</span>
-                    <b>{money(r.data.amount)}</b>
+                    <b>
+                      {r.data.amount
+                        ? money(r.data.amount)
+                        : versions.find((x) => x.num === r.version)?.config.name}
+                    </b>
                   </span>
                 </button>
               ))}
@@ -391,9 +409,7 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
             cancel={() => go('mine', selected)}
           />
         )}
-        {screen === 'settings' && (
-          <Builder key={versions[0]?.num} view={v} admin={admin} send={send} pending={pending} />
-        )}
+        {screen === 'settings' && <Builder view={v} admin={admin} send={send} pending={pending} />}
         {screen === 'notifications' && (
           <section className="panel inset">
             <div className="between">
@@ -430,46 +446,15 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
             {!notices.length && <p className="empty">Belum ada pemberitahuan.</p>}
           </section>
         )}
-        {screen === 'team' && (
-          <section className="panel inset">
-            {v.members.map((m) => (
-              <div key={m.id} className="line between">
-                <div className="row">
-                  <Avatar person={m.name} />
-                  {m.name}
-                </div>
-                <span>
-                  {m.role}
-                  {!m.active ? ' (nonaktif)' : ''}
-                </span>
-              </div>
-            ))}
-          </section>
-        )}
+        {screen === 'account' && <AccountSettings view={v} />}
+        {screen === 'team' && <Team view={v} demo={!realtime} />}
         {screen === 'summary' && (
-          <section className="panel inset">
-            <h2>Pengajuan berdasarkan status</h2>
-            <p>
-              {requests.length} pengajuan sesuai akses Anda, {late} tugas terlambat.
-            </p>
-            {Object.entries(statuses).map(([id, label]) => {
-              const count = requests.filter((r) => r.status === id).length;
-              return (
-                <button
-                  className="line between"
-                  key={id}
-                  onClick={() => {
-                    go(requester ? 'mine' : 'all');
-                    setFilter(id);
-                  }}
-                >
-                  <span>{label}</span>
-                  <progress max={requests.length || 1} value={count} />
-                  <b>{count}</b>
-                </button>
-              );
-            })}
-          </section>
+          <Report
+            view={v}
+            open={(id) => {
+              go(requester ? 'mine' : 'all', id);
+            }}
+          />
         )}
       </main>
     </div>
@@ -494,8 +479,9 @@ function Detail({
   const [note, setNote] = useState('');
   const [target, setTarget] = useState('');
   const { data, task } = r;
-  const cfg = v.versions.find((ver) => ver.num === r.version)!.config;
-  const steps = stages.slice(0, data.amount > cfg.limit ? 3 : 2);
+  const version = v.versions.find((ver) => ver.num === r.version)!;
+  const cfg = version.config;
+  const steps = route(v, cfg, data.amount);
   const active = task?.assignee === v.me.id;
   const owner = v.me.id === r.owner && ['pending', 'revision', 'draft'].includes(r.status);
   const admin = v.me.role === 'Admin' && task;
@@ -511,7 +497,7 @@ function Detail({
       </button>
       <div className="between">
         <small>
-          {code(r)} · Pembelian · v{r.version}
+          {code(r)} · {cfg.name} · v{edition(v, version)}
         </small>
         <span className={`badge ${r.status}`}>{statuses[r.status]}</span>
       </div>
@@ -522,14 +508,18 @@ function Detail({
         <small> · {date(v, r.updated)}</small>
       </div>
       <div className="facts">
-        <div>
-          <small>Estimasi total</small>
-          <strong>{money(data.amount)}</strong>
-        </div>
-        <div>
-          <small>Jumlah</small>
-          {data.quantity} unit
-        </div>
+        {cfg.billable && (
+          <div>
+            <small>Estimasi total</small>
+            <strong>{money(data.amount)}</strong>
+          </div>
+        )}
+        {cfg.billable && version.flow === 'purchase' && (
+          <div>
+            <small>Jumlah</small>
+            {data.quantity} unit
+          </div>
+        )}
         {cfg.fields.map((field, i) => (
           <div key={i}>
             <small>{field.label}</small>
@@ -537,7 +527,7 @@ function Detail({
           </div>
         ))}
       </div>
-      <h3>Alasan pembelian</h3>
+      <h3>Alasan pengajuan</h3>
       <p>{data.reason || '—'}</p>
       {data.files.map((f) => (
         <a key={f.id} href={`/files/${r.id}/${f.id}`}>
@@ -546,10 +536,10 @@ function Detail({
       ))}
       <h3>Alur persetujuan</h3>
       <ol className="track">
-        {[...steps, 'Finance'].map((s, i) => {
+        {steps.map((s, i) => {
           const done = r.status === 'approved' || (task && task.step > i);
           return (
-            <li key={s} className={done ? 'done' : task?.step === i ? 'current' : ''}>
+            <li key={i} className={done ? 'done' : task?.step === i ? 'current' : ''}>
               <span>{done ? <Check size={14} /> : i + 1}</span>
               {s}
             </li>
@@ -655,7 +645,7 @@ function Detail({
           {e.snapshot && (
             <details>
               <summary>Data saat itu</summary>
-              {e.snapshot.title} · {e.snapshot.quantity} unit · {money(e.snapshot.amount)}
+              {e.snapshot.title} {cfg.billable && money(e.snapshot.amount)}
               <p>{e.snapshot.reason}</p>
               {e.snapshot.extra.join(' · ')}
               {e.snapshot.files.map((f) => (

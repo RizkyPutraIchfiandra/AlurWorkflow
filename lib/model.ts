@@ -31,12 +31,20 @@ export const fieldTypes = {
   checkbox: 'Centang',
 };
 const config = z.object({
+  name: z.string().trim().min(1).max(60),
+  billable: z.boolean(),
+  finance: z.boolean(),
+  conditional: z.boolean(),
   limit: amount.positive(),
   steps: z
     .array(
-      z.object({ user: z.union([z.uuid(), z.literal('direct')]), hours: z.int().min(1).max(999) }),
+      z.object({
+        user: z.union([z.uuid(), z.enum(['direct', 'Manajer', 'Direktur'])]),
+        hours: z.int().min(1).max(999),
+      }),
     )
-    .length(3),
+    .min(1)
+    .max(12),
   fields: z
     .array(
       z.object({
@@ -49,12 +57,14 @@ const config = z.object({
     .max(12),
 });
 const revision = z.int().min(0);
+const flow = z.string().regex(/^[a-z0-9-]{1,48}$/);
 export const command = z.discriminatedUnion('op', [
   z.object({
     op: z.enum(['submit', 'draft']),
     id: z.uuid(),
     rev: revision,
     version: z.int(),
+    flow,
     data: purchase,
   }),
   z.object({
@@ -64,12 +74,13 @@ export const command = z.discriminatedUnion('op', [
     note: z.string().trim().max(1000),
     target: z.uuid().optional(),
   }),
-  z.object({ op: z.literal('publish'), rev: revision, data: config }),
+  z.object({ op: z.literal('publish'), rev: revision, flow, data: config }),
   z.object({ op: z.literal('read'), id: z.uuid().optional() }),
 ]);
 export type Command = z.infer<typeof command>;
 export type Purchase = z.infer<typeof purchase>;
 export type Version = {
+  flow: string;
   num: number;
   config: z.infer<typeof config>;
   author: string;
@@ -82,6 +93,7 @@ export type Member = {
   role: string;
   active: boolean;
   supervisor: string | null;
+  mail: boolean;
 };
 export const stages = ['Supervisor', 'Manajer', 'Direktur'];
 export const statuses = {
@@ -112,6 +124,8 @@ export type Item = {
   }[];
 };
 export type View = {
+  invites: { email: string; name: string; role: string; expires: string }[];
+  durations: { request: string; step: number; hours: number; open: boolean }[];
   now: string;
   me: Member;
   members: Member[];
@@ -120,6 +134,31 @@ export type View = {
   requests: Item[];
   notices: { id: string; request: string; seen: boolean; at: string; message: string }[];
 };
+export function latest(view: View) {
+  return view.versions
+    .filter((v, i, all) => all.findIndex((x) => x.flow === v.flow) === i)
+    .sort((a, b) =>
+      a.flow === 'purchase'
+        ? -1
+        : b.flow === 'purchase'
+          ? 1
+          : a.config.name.localeCompare(b.config.name, 'id'),
+    );
+}
+export function route(view: View, c: Version['config'], amount: number) {
+  const steps = c.conditional && amount <= c.limit ? c.steps.slice(0, -1) : c.steps;
+  return steps
+    .map((s) =>
+      s.user === 'direct'
+        ? 'Supervisor'
+        : (view.members.find((m) => m.id === s.user)?.role ??
+          (stages.includes(s.user) ? s.user : 'Penyetuju')),
+    )
+    .concat(c.finance ? ['Finance'] : []);
+}
+export function edition(view: View, v: Version) {
+  return view.versions.filter((x) => x.flow === v.flow && x.num <= v.num).length;
+}
 export const money = (value: number) => 'Rp' + value.toLocaleString('id-ID');
 export const code = (item: Item) => 'PR-' + String(item.number).padStart(4, '0');
 export const date = (view: View, value: string) =>

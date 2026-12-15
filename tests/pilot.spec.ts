@@ -74,7 +74,7 @@ test('admin menerbitkan kolom wajib dan ambang baru tanpa mengubah versi lama', 
   const actor = page.getByLabel('Akun demo');
   await actor.selectOption({ label: 'Admin · Rina Hartono' });
   await expect(page.locator('.account .row')).toContainText('Rina Hartono');
-  await page.getByRole('button', { name: 'Aturan pembelian' }).click();
+  await page.getByRole('button', { name: 'Desain alur' }).click();
   await page.getByLabel('Libatkan direktur').fill('5000000');
   await page.getByRole('button', { name: 'Tambah kolom' }).click();
   await page.getByLabel('Nama kolom').last().fill('Nomor anggaran');

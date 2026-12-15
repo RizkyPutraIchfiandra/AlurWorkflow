@@ -17,6 +17,7 @@
     "@fontsource-variable/inter": "^5.2.5",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.89.0",
+    "exceljs": "^4.4.0",
     "lucide-react": "^0.562.0",
     "next": "^16.1.6",
     "react": "^19.2.4",
@@ -30,11 +31,18 @@
     "@types/node": "^24",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.0",
     "eslint-config-next": "^16.1.6",
     "tailwindcss": "^4.1.18",
     "typescript": "^5.9.3",
     "vitest": "^4.0.17"
   },
-  "pnpm": { "onlyBuiltDependencies": ["sharp", "esbuild", "@tailwindcss/oxide"] }
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "sharp",
+      "esbuild",
+      "@tailwindcss/oxide"
+    ]
+  }
 }

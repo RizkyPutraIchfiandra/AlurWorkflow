@@ -3,6 +3,9 @@ import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { Plus, Trash2 } from 'lucide-react';
 import {
   attachmentLimit,
+  latest,
+  route,
+  edition,
   date,
   fieldTypes,
   money,
@@ -86,21 +89,46 @@ function Field({
   );
 }
 
-export function RequestForm({
+export function RequestForm(props: Props & { item?: Item; cancel: () => void }) {
+  const list = latest(props.view);
+  const [flow, choose] = useState(list[0].flow);
+  const version = props.item
+    ? props.view.versions.find((v) => v.num === props.item?.version)!
+    : list.find((v) => v.flow === flow)!;
+  return (
+    <div className="stack form">
+      {!props.item && (
+        <label className="panel inset">
+          Jenis pengajuan
+          <select value={flow} onChange={(e) => choose(e.target.value)}>
+            {list.map((v) => (
+              <option key={v.flow} value={v.flow}>
+                {v.config.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <Entry {...props} key={version.num} version={version} />
+    </div>
+  );
+}
+function Entry({
+  version,
   view,
   item,
   send,
   pending,
   cancel,
-}: Props & { item?: Item; cancel: () => void }) {
-  const [version] = useState(
-    () => view.versions.find((v) => v.num === item?.version) ?? view.versions[0],
-  );
+}: Props & { item?: Item; cancel: () => void; version: Version }) {
+  const purchase = version.flow === 'purchase';
   const [amount, setAmount] = useState(item?.data.amount || '');
   const [keep, setKeep] = useState(item?.data.files ?? []);
   const [warning, setWarning] = useState('');
   const { config } = version;
-  const oldDraft = item?.status === 'draft' && version.num !== view.versions[0].num;
+  const oldDraft =
+    item?.status === 'draft' &&
+    version.num !== view.versions.find((v) => v.flow === version.flow)?.num;
   return (
     <form
       className="panel inset stack form"
@@ -113,7 +141,9 @@ export function RequestForm({
             : 'submit';
         const title = String(input.get('title')).trim();
         if (!title) {
-          setWarning('Isi nama barang terlebih dahulu.');
+          setWarning(
+            purchase ? 'Isi nama barang terlebih dahulu.' : 'Isi judul pengajuan terlebih dahulu.',
+          );
           return;
         }
         const files = new FormData();
@@ -132,11 +162,12 @@ export function RequestForm({
             op,
             id: item?.id ?? crypto.randomUUID(),
             version: version.num,
+            flow: version.flow,
             rev: item?.rev ?? 0,
             data: {
               title,
               amount: Number(amount),
-              quantity: Number(input.get('quantity')),
+              quantity: Number(input.get('quantity') ?? 1),
               reason: String(input.get('reason')),
               extra: config.fields.map((_, i) => String(input.get(`extra${i}`) ?? '')),
               files: keep,
@@ -146,40 +177,47 @@ export function RequestForm({
         );
       }}
     >
-      <h2>Rincian barang · v{version.num}</h2>
+      <h2>
+        {config.name} · v{edition(view, version)}
+      </h2>
       {oldDraft && <p role="alert">Formulir berubah. Buat pengajuan baru dengan versi terbaru.</p>}
       <label>
-        Nama barang *<input name="title" required maxLength={120} defaultValue={item?.data.title} />
+        {purchase ? 'Nama barang' : 'Judul pengajuan'} *
+        <input name="title" required maxLength={120} defaultValue={item?.data.title} />
       </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label>
-          Jumlah unit *
-          <input
-            type="number"
-            min={1}
-            max={999999}
-            name="quantity"
-            defaultValue={item?.data.quantity ?? 1}
-            required
-          />
-        </label>
-        <label>
-          Estimasi total (Rp) *
-          <input
-            type="number"
-            required
-            min={1}
-            max={99999999999999}
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-          />
-        </label>
-      </div>
+      {config.billable && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {purchase && (
+            <label>
+              Jumlah unit *
+              <input
+                type="number"
+                min={1}
+                max={999999}
+                name="quantity"
+                defaultValue={item?.data.quantity ?? 1}
+                required
+              />
+            </label>
+          )}
+          <label>
+            Estimasi total (Rp) *
+            <input
+              type="number"
+              required
+              min={1}
+              max={99999999999999}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+            />
+          </label>
+        </div>
+      )}
       {config.fields.map((f, i) => (
         <Field key={i} index={i} field={f} value={item?.data.extra[i]} />
       ))}
       <label>
-        Alasan pembelian *
+        {purchase ? 'Alasan pembelian' : 'Alasan pengajuan'} *
         <textarea
           required
           rows={3}
@@ -206,11 +244,8 @@ export function RequestForm({
         <small>PDF, JPG, PNG · 5 berkas · 10 MB per berkas · total 25 MB</small>
       </label>
       <div className="preview">
-        <b>{money(Number(amount))}</b>
-        <p>
-          Supervisor → Manajer {Number(amount) > config.limit ? '→ Direktur ' : ''}→ Notifikasi
-          Finance
-        </p>
+        <b>{config.billable ? money(Number(amount)) : 'Jalur persetujuan'}</b>
+        <p>{route(view, config, Number(amount)).join(' → ')}</p>
       </div>
       {warning && (
         <p role="alert" className="danger">
@@ -232,68 +267,210 @@ export function RequestForm({
   );
 }
 
-export function Builder({ view, admin, send, pending }: Props & { admin: boolean }) {
-  const current = view.versions[0];
+type BuilderProps = Props & { admin: boolean };
+export function Builder(props: BuilderProps) {
+  const list = latest(props.view);
+  const [flow, choose] = useState(list[0]?.flow ?? 'purchase');
+  const current = list.find((v) => v.flow === flow);
+  return (
+    <div className="stack">
+      <div className="row flex-wrap">
+        <label>
+          Proses
+          <select value={flow} onChange={(e) => choose(e.target.value)}>
+            {list.map((v) => (
+              <option value={v.flow} key={v.flow}>
+                {v.config.name}
+              </option>
+            ))}
+            {!current && <option value={flow}>Alur baru</option>}
+          </select>
+        </label>
+        {props.admin && (
+          <button className="btn" onClick={() => choose(crypto.randomUUID())}>
+            <Plus size={16} />
+            Buat alur
+          </button>
+        )}
+      </div>
+      <Editor {...props} current={current} flow={flow} key={flow + (current?.num ?? 0)} />
+    </div>
+  );
+}
+function Editor({
+  view,
+  admin,
+  send,
+  pending,
+  current,
+  flow,
+}: BuilderProps & { current?: Version; flow: string }) {
   const choices = view.members.filter((m) => m.active && stages.includes(m.role));
   const { register, control, handleSubmit } = useForm<Config>({
     defaultValues: current?.config ?? {
       limit: 10000000,
+      name: '',
+      billable: false,
+      finance: false,
+      conditional: false,
       fields: [],
-      steps: stages.map((role, i) => ({
-        hours: (i + 1) * 24,
-        user: i === 0 ? 'direct' : (choices.find((m) => m.role === role)?.id ?? ''),
-      })),
+      steps: [{ hours: 24, user: 'direct' }],
     },
   });
-  const { fields, append, remove } = useFieldArray({ control, name: 'fields' });
+  const { fields, append, remove, move } = useFieldArray({ control, name: 'fields' });
+  const nodes = useFieldArray({ control, name: 'steps' });
+  const steps = useWatch({ control, name: 'steps' });
+  const paid = useWatch({ control, name: 'billable' });
+  const finance = useWatch({ control, name: 'finance' });
+  const conditional = useWatch({ control, name: 'conditional' }) && paid && steps.length > 1;
+  const history = view.versions.filter((v) => v.flow === flow);
+  function order(kind: string, i: number, moveRow: typeof move) {
+    return {
+      draggable: admin && !pending,
+      onDragStart: (e: React.DragEvent) => e.dataTransfer.setData(kind, String(i)),
+      onDragOver: (e: React.DragEvent) => e.preventDefault(),
+      onDrop: (e: React.DragEvent) => {
+        e.preventDefault();
+        const from = e.dataTransfer.getData(kind);
+        if (
+          admin &&
+          /^\d+$/.test(from) &&
+          Number(from) < (kind === 'stage' ? steps.length : fields.length)
+        )
+          moveRow(Number(from), i);
+      },
+    };
+  }
+  function arrows(i: number, count: number, moveRow: typeof move) {
+    return (
+      <div className="row">
+        <button
+          className="btn"
+          type="button"
+          aria-label="Geser naik"
+          disabled={!i}
+          onClick={() => moveRow(i, i - 1)}
+        >
+          ↑
+        </button>
+        <button
+          className="btn"
+          type="button"
+          aria-label="Geser turun"
+          disabled={i === count - 1}
+          onClick={() => moveRow(i, i + 1)}
+        >
+          ↓
+        </button>
+      </div>
+    );
+  }
   const types = useWatch({ control, name: 'fields' });
   const limit = useWatch({ control, name: 'limit' });
   return (
     <form
       className="split builder"
-      onSubmit={handleSubmit((data) => send({ op: 'publish', data, rev: current?.num ?? 0 }))}
+      onSubmit={handleSubmit((data) =>
+        send({
+          op: 'publish',
+          flow,
+          data: { ...data, conditional, limit: conditional ? data.limit : 10000000 },
+          rev: current?.num ?? 0,
+        }),
+      )}
     >
       <section className="panel inset stack">
         <h2>Persetujuan bertingkat</h2>
         <fieldset disabled={!admin || pending} className="stack">
-          {stages.map((stage, i) => (
-            <div className="step" key={stage}>
-              <label>
-                {stage}
-                <select required {...register(`steps.${i}.user`)}>
-                  {i === 0 && <option value="direct">Atasan langsung</option>}
-                  {choices.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                SLA (jam)
-                <input
-                  type="number"
-                  min={1}
-                  max={999}
-                  required
-                  {...register(`steps.${i}.hours`, { valueAsNumber: true })}
-                />
-              </label>
+          <label>
+            Nama proses
+            <input required maxLength={60} {...register('name')} />
+          </label>
+          <label className="row">
+            <input type="checkbox" {...register('billable')} />
+            Gunakan nominal rupiah
+          </label>
+          <label className="row">
+            <input type="checkbox" {...register('finance')} />
+            Beri tahu Finance
+          </label>
+          <p>Seret tahap dan kolom atau gunakan tombol panah untuk mengurutkan.</p>
+          {nodes.fields.map((stage, i) => (
+            <div className="preview stack" key={stage.id} {...order('stage', i, nodes.move)}>
+              <div className="between">
+                <b>⠿ Tahap {i + 1}</b>
+                {arrows(i, steps.length, nodes.move)}
+                <button
+                  className="btn"
+                  type="button"
+                  disabled={steps.length === 1}
+                  onClick={() => nodes.remove(i)}
+                >
+                  Hapus tahap
+                </button>
+              </div>
+              <div className="step">
+                <label>
+                  Penyetuju
+                  <select required {...register(`steps.${i}.user`)}>
+                    <option value="direct">Atasan langsung</option>
+                    <option value="Manajer">Manajer (satu aktif)</option>
+                    <option value="Direktur">Direktur (satu aktif)</option>
+                    {choices.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  SLA (jam)
+                  <input
+                    type="number"
+                    min={1}
+                    max={999}
+                    required
+                    {...register(`steps.${i}.hours`, { valueAsNumber: true })}
+                  />
+                </label>
+              </div>
             </div>
           ))}
-          <label>
-            Libatkan direktur untuk total di atas (Rp)
-            <input
-              type="number"
-              required
-              min={1}
-              max={99999999999999}
-              {...register('limit', { valueAsNumber: true })}
-            />
-          </label>
+          <button
+            type="button"
+            className="btn"
+            disabled={steps.length >= 12}
+            onClick={() => nodes.append({ user: choices[0]?.id ?? 'direct', hours: 24 })}
+          >
+            Tambah tahap
+          </button>
+          {paid && steps.length > 1 && (
+            <label className="row">
+              <input type="checkbox" {...register('conditional')} />
+              Tahap terakhir bersyarat
+            </label>
+          )}
+          {conditional && (
+            <label>
+              Libatkan{' '}
+              {(
+                choices.find((m) => m.id === steps.at(-1)?.user)?.role ??
+                (steps.at(-1)?.user === 'direct' ? 'atasan' : steps.at(-1)?.user)
+              )?.toLowerCase()}{' '}
+              untuk total di atas (Rp)
+              <input
+                type="number"
+                required
+                min={1}
+                max={99999999999999}
+                {...register('limit', { valueAsNumber: true })}
+              />
+            </label>
+          )}
           <h2>Kolom tambahan</h2>
           {fields.map((f, i) => (
-            <div className="stack preview" key={f.id}>
+            <div className="stack preview" key={f.id} {...order('column', i, move)}>
+              {arrows(i, fields.length, move)}
               <label>
                 Nama kolom
                 <input required maxLength={80} {...register(`fields.${i}.label`)} />
@@ -339,27 +516,44 @@ export function Builder({ view, admin, send, pending }: Props & { admin: boolean
                 <Plus size={16} />
                 Tambah kolom
               </button>
-              <button className="primary">Terbitkan versi {(current?.num ?? 0) + 1}</button>
+              <button className="primary">Terbitkan versi {history.length + 1}</button>
             </>
           )}
         </fieldset>
       </section>
       <section className="panel inset stack">
         <h2>Pratinjau aturan</h2>
-        <p>
-          Supervisor → Manajer → Direktur jika total melebihi {money(limit || 0)} → Notifikasi
-          Finance
-        </p>
+        <ol className="nodes">
+          {steps.map((s, i) => (
+            <li key={i}>
+              <b>
+                {choices.find((m) => m.id === s.user)?.name ??
+                  (s.user === 'direct' ? 'Atasan langsung' : s.user)}
+              </b>{' '}
+              · {s.hours || 0} jam
+              {conditional && i === steps.length - 1 && (
+                <small>Jika total melebihi {money(limit || 0)}</small>
+              )}
+            </li>
+          ))}
+          {finance && <li>Notifikasi Finance</li>}
+        </ol>
+        <h3>Pratinjau formulir</h3>
+        <fieldset disabled className="stack">
+          {types.map((f, i) => (
+            <Field key={i} field={f} index={i} />
+          ))}
+        </fieldset>
         <p>
           {admin
             ? 'Perubahan hanya berlaku untuk pengajuan baru.'
             : 'Hanya Admin yang dapat menerbitkan aturan baru.'}
         </p>
         <h3>Riwayat versi</h3>
-        {view.versions.map((v) => (
+        {history.map((v) => (
           <div key={v.num} className="between">
             <b>
-              v{v.num} · {money(v.config.limit)}
+              v{edition(view, v)} · {v.config.steps.length} tahap
             </b>
             <small>{date(view, v.created_at)}</small>
           </div>
