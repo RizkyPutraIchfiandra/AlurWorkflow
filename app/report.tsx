@@ -117,61 +117,77 @@ export function Report({ view: v, open }: { view: View; open: (id: string) => vo
         {from || 'Awal'} — {to || 'Kini'} · {space.zone}. Waktu rata-rata sampai putusan:{' '}
         {decided.length ? mean(decided).toFixed(1) + ' jam' : 'belum ada putusan'}.
       </p>
-      <div className="split">
-        <section className="panel inset">
-          <h2>Status pengajuan</h2>
-          {Object.entries(statuses).map(([key, text]) => {
-            const count = rows.filter((x) => x.r.status === key).length;
-            return (
-              <div className="line between" key={key}>
-                {text}
-                <progress aria-label={text} max={rows.length || 1} value={count} />
-                <b>{count}</b>
-              </div>
-            );
-          })}
+      {!rows.length ? (
+        <section className="panel empty">
+          <h2>Tidak ada pengajuan pada pilihan ini.</h2>
+          <p>
+            {v.requests.length
+              ? 'Coba ubah periode, proses, atau status.'
+              : 'Ringkasan akan tersedia setelah ada pengajuan.'}
+          </p>
         </section>
-        <section className="panel inset">
-          <h2>Rata-rata waktu per tahap</h2>
-          <p>Termasuk waktu tunggu tugas yang masih aktif.</p>
-          {!slow.length && <p className="empty">Belum ada tugas.</p>}
-          {slow.map(({ step, hours }) => (
-            <div className="line between" key={step}>
-              Tahap {step + 1}
-              <progress aria-label={`Tahap ${step + 1}`} value={hours} max={slow[0].hours || 1} />
-              <b>{hours.toFixed(1)} jam</b>
-            </div>
-          ))}
-          {slow.length > 0 && <p>Waktu terlama di tahap {slow[0].step + 1}.</p>}
-        </section>
-      </div>
-      <div className="panel inset tablewrap">
-        <table>
-          <thead>
-            <tr>
-              {headers.map((x) => (
-                <th key={x}>{x}</th>
+      ) : (
+        <>
+          <div className="split">
+            <section className="panel inset">
+              <h2>Status pengajuan</h2>
+              {Object.entries(statuses).map(([key, text]) => {
+                const count = rows.filter((x) => x.r.status === key).length;
+                return (
+                  <div className="line between" key={key}>
+                    {text}
+                    <progress aria-label={text} max={rows.length || 1} value={count} />
+                    <b>{count}</b>
+                  </div>
+                );
+              })}
+            </section>
+            <section className="panel inset">
+              <h2>Rata-rata waktu per tahap</h2>
+              <p>Termasuk waktu tunggu tugas yang masih aktif.</p>
+              {!slow.length && <p className="empty">Belum ada tugas.</p>}
+              {slow.map(({ step, hours }) => (
+                <div className="line between" key={step}>
+                  Tahap {step + 1}
+                  <progress
+                    aria-label={`Tahap ${step + 1}`}
+                    value={hours}
+                    max={slow[0].hours || 1}
+                  />
+                  <b>{hours.toFixed(1)} jam</b>
+                </div>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ r, day, version, hours }) => (
-              <tr key={r.id}>
-                <td>
-                  <button onClick={() => open(r.id)}>{code(r)}</button>
-                </td>
-                <td>{version.config.name}</td>
-                <td>{r.data.title}</td>
-                <td>{statuses[r.status]}</td>
-                <td>{day}</td>
-                <td>{version.config.billable ? money(r.data.amount) : '—'}</td>
-                <td>{hours?.toFixed(1) ?? '—'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!rows.length && <p className="empty">Tidak ada pengajuan pada pilihan ini.</p>}
-      </div>
+              {slow.length > 0 && <p>Waktu terlama di tahap {slow[0].step + 1}.</p>}
+            </section>
+          </div>
+          <div className="panel inset tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  {headers.map((x) => (
+                    <th key={x}>{x}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(({ r, day, version, hours }) => (
+                  <tr key={r.id}>
+                    <td>
+                      <button onClick={() => open(r.id)}>{code(r)}</button>
+                    </td>
+                    <td>{version.config.name}</td>
+                    <td>{r.data.title}</td>
+                    <td>{statuses[r.status]}</td>
+                    <td>{day}</td>
+                    <td>{version.config.billable ? money(r.data.amount) : '—'}</td>
+                    <td>{hours?.toFixed(1) ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </div>
   );
 }

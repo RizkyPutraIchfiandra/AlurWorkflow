@@ -201,6 +201,10 @@ nav button[aria-current] {
   color: var(--ink);
   font-weight: 600;
 }
+.skyline {
+  flex: 1 0 0;
+  background: url('/lintasan.svg') center / contain no-repeat;
+}
 .account {
   margin-top: auto;
   border-top: 1px solid var(--line);
@@ -390,8 +394,40 @@ input[type='radio'] {
 .record:hover {
   background: #f5f7fa;
 }
+.queue:only-child {
+  grid-column: 1 / -1;
+}
+.queue:only-child .tools {
+  max-width: 540px;
+  margin: auto;
+}
 .empty {
-  padding: 20px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: clamp(22px, 5vh, 64px) 16px;
+}
+.empty p {
+  max-width: 42ch;
+  text-wrap: balance;
+}
+@media screen {
+  .empty::before,
+  .preview::before,
+  #video h2::after {
+    content: '';
+    display: block;
+    width: min(100%, 260px);
+    aspect-ratio: 360 / 220;
+    background: url('/kurir.svg') center / contain no-repeat;
+  }
+  .empty::before {
+    margin-bottom: 10px;
+  }
+  .report p.empty::before {
+    width: min(100%, 150px);
+  }
 }
 .inset,
 .detail {
@@ -505,13 +541,106 @@ input[type='radio'] {
 .event details {
   margin-top: 6px;
 }
-.form {
-  max-width: 760px;
+.profile {
+  background: var(--mint);
+  border-radius: 14px;
+  padding: 16px;
+}
+.profile .avatar {
+  background: white;
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+}
+@media (min-width: 761px) {
+  .shell .team {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .team .empty {
+    align-self: center;
+  }
+}
+.request {
+  container-type: inline-size;
+}
+.entry {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.entry > div {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: clamp(16px, 2vw, 28px);
 }
 .preview {
-  padding: 16px;
-  background: var(--base);
-  border-radius: 8px;
+  background: var(--sky);
+  padding: 18px;
+  border-radius: 18px;
+}
+.preview::before {
+  float: right;
+  max-width: 84px;
+}
+.preview ol {
+  clear: both;
+  padding-block: 12px;
+  counter-reset: stop;
+}
+.preview li {
+  position: relative;
+  padding-block: 6px;
+}
+.preview li::before {
+  counter-increment: stop;
+  content: counter(stop);
+  background: white;
+  color: var(--blue);
+  border-radius: 50%;
+  min-width: 28px;
+  text-align: center;
+  line-height: 28px;
+  font-weight: 600;
+}
+.preview li + li::after {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: -6px;
+  height: 12px;
+  border-left: 2px dotted #7295c3;
+}
+.preview b {
+  margin-right: auto;
+}
+@container (min-width: 820px) {
+  .entry {
+    grid-template-columns: minmax(0, 67fr) minmax(0, 33fr);
+    gap: 0 18px;
+    grid-template-rows: auto 1fr;
+  }
+  .entry .fields {
+    border-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: 0;
+  }
+  .entry .actions {
+    align-self: start;
+    border-top: 0;
+    border-radius: 0 0 18px 18px;
+  }
+  .preview {
+    grid-area: 1 / 2 / 3;
+    align-self: start;
+    padding: clamp(18px, 2cqw, 30px);
+  }
+  .preview::before {
+    float: none;
+    max-width: none;
+    margin: 0 auto 18px;
+  }
 }
 .builder {
   grid-template-columns: 1.4fr 1fr;
@@ -551,9 +680,19 @@ input[type='radio'] {
 .report .split > section {
   align-self: stretch;
 }
-.shell .preview {
-  border-radius: 14px;
-  background: #edf6fb;
+@media screen {
+  .queue:has(.record) {
+    display: flex;
+    flex-direction: column;
+  }
+  .queue:has(.record)::after {
+    content: '';
+    flex: 1 0 0;
+    width: min(58%, 210px);
+    max-height: 220px;
+    align-self: center;
+    background: url('/kurir.svg') center / contain no-repeat;
+  }
 }
 .builder [draggable='true'] {
   cursor: grab;
@@ -813,6 +952,19 @@ input[type='radio'] {
   display: block;
   background: var(--peach);
 }
+#video h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: 980px;
+  margin-inline: auto;
+}
+#video h2::after {
+  flex: none;
+  width: clamp(95px, 17vw, 225px);
+  transform: scaleX(-1);
+}
 #video video {
   height: auto;
   margin: 40px auto 0;
@@ -1055,6 +1207,9 @@ input[type='radio'] {
   .showDetail .queue {
     display: none;
   }
+  .split:not(.showDetail) .queue:has(.record) {
+    min-height: calc(100svh - 232px);
+  }
   .showDetail .detail,
   .builder section {
     display: block;
@@ -1077,6 +1232,13 @@ input[type='radio'] {
   }
   .decide .row {
     gap: 6px;
+  }
+  .actions .row {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .actions .btn {
+    margin: 0;
   }
   .decide button {
     font-size: 13px;

@@ -23,7 +23,7 @@ Untuk menonaktifkan anggota lain, buka namanya di direktori, hapus centang **Akt
 
 1. Pilih **Pengajuan baru** lalu **Jenis pengajuan**. Isi kolom bertanda wajib. Untuk pembelian, masukkan estimasi **total**, bukan harga satuan. Cuti memerlukan tanggal selesai yang tidak mendahului tanggal mulai.
 2. Lampirkan PDF, JPG atau PNG bila diperlukan. Batas aplikasi: 5 berkas, masing-masing hingga 10 MB, total hingga 25 MB. Hosting cloud dapat membatasi ukuran lebih lanjut.
-3. Lihat urutan persetujuan. Pilih **Simpan draf** untuk melanjutkan nanti atau **Kirim pengajuan**. Catat nomor PR dan buka **Pengajuan saya** untuk melihat status, penanggung jawab dan riwayat.
+3. Periksa **Jalur persetujuan**. Urutan dan batas waktu tiap tahap mengikuti aturan proses dan nominal. Jika tertulis **Pemberitahuan**, Finance hanya menerima kabar setelah persetujuan akhir. Pilih **Simpan draf** untuk melanjutkan nanti atau **Kirim pengajuan**. Catat nomor PR dan buka **Pengajuan saya** untuk melihat status, penanggung jawab dan riwayat.
 4. Jika status **Perlu revisi**, baca catatan, perbaiki data dan kirim ulang. Alur dimulai lagi dari tahap pertama pada versi yang sama. Jika draf belum pernah dikirim dan versinya usang, buat pengajuan baru.
 5. Batalkan jika permintaan belum final dan tidak lagi diperlukan. Melepas lampiran dari formulir tidak menghapus salinan yang tercatat dalam riwayat sebelumnya.
 

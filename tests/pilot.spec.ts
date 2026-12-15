@@ -85,6 +85,14 @@ test('admin menerbitkan kolom wajib dan ambang baru tanpa mengubah versi lama', 
   await actor.selectOption({ label: 'Pemohon · Rizky Pratama' });
   await page.getByRole('button', { name: 'Pengajuan baru' }).click();
   await expect(page.getByLabel('Nomor anggaran')).toHaveAttribute('required', '');
+  await page.getByLabel('Estimasi total').fill('5000000');
+  await expect(page.locator('.preview li b')).toHaveText(['Supervisor', 'Manajer', 'Finance']);
   await page.getByLabel('Estimasi total').fill('5000001');
-  await expect(page.locator('.preview')).toContainText('Direktur');
+  await expect(page.locator('.preview li b')).toHaveText([
+    'Supervisor',
+    'Manajer',
+    'Direktur',
+    'Finance',
+  ]);
+  await expect(page.locator('.preview li').last()).toContainText('Pemberitahuan');
 });

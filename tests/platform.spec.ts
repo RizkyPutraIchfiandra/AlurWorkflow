@@ -67,7 +67,7 @@ test('admin mengurutkan tahap dengan drag, menerbitkan dan menjalankan formulir 
   await page.getByRole('button', { name: 'Pengajuan baru' }).click();
   await page.getByLabel('Jenis pengajuan').selectOption({ label: 'Kelas tim' });
   await expect(page.getByLabel('Topik')).toBeVisible();
-  await expect(page.locator('.preview')).toContainText('Manajer → Supervisor');
+  await expect(page.locator('.preview li b')).toHaveText(['Manajer', 'Supervisor']);
 });
 
 test('aksesibilitas halaman publik dan kotak masuk, simulasi batas, waktu muat lokal', async ({

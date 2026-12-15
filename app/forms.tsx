@@ -96,7 +96,7 @@ export function RequestForm(props: Props & { item?: Item; cancel: () => void }) 
     ? props.view.versions.find((v) => v.num === props.item?.version)!
     : list.find((v) => v.flow === flow)!;
   return (
-    <div className="stack form">
+    <div className="stack request">
       {!props.item && (
         <label className="panel inset">
           Jenis pengajuan
@@ -126,12 +126,13 @@ function Entry({
   const [keep, setKeep] = useState(item?.data.files ?? []);
   const [warning, setWarning] = useState('');
   const { config } = version;
+  const path = route(view, config, Number(amount));
   const oldDraft =
     item?.status === 'draft' &&
     version.num !== view.versions.find((v) => v.flow === version.flow)?.num;
   return (
     <form
-      className="panel inset stack form"
+      className="entry"
       onSubmit={(e) => {
         e.preventDefault();
         const input = new FormData(e.currentTarget);
@@ -177,91 +178,112 @@ function Entry({
         );
       }}
     >
-      <h2>
-        {config.name} · v{edition(view, version)}
-      </h2>
-      {oldDraft && <p role="alert">Formulir berubah. Buat pengajuan baru dengan versi terbaru.</p>}
-      <label>
-        {purchase ? 'Nama barang' : 'Judul pengajuan'} *
-        <input name="title" required maxLength={120} defaultValue={item?.data.title} />
-      </label>
-      {config.billable && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          {purchase && (
+      <div className="stack fields">
+        <h2>
+          {config.name} · v{edition(view, version)}
+        </h2>
+        {oldDraft && (
+          <p role="alert">Formulir berubah. Buat pengajuan baru dengan versi terbaru.</p>
+        )}
+        <label>
+          {purchase ? 'Nama barang' : 'Judul pengajuan'} *
+          <input name="title" required maxLength={120} defaultValue={item?.data.title} />
+        </label>
+        {config.billable && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {purchase && (
+              <label>
+                Jumlah unit *
+                <input
+                  type="number"
+                  min={1}
+                  max={999999}
+                  name="quantity"
+                  defaultValue={item?.data.quantity ?? 1}
+                  required
+                />
+              </label>
+            )}
             <label>
-              Jumlah unit *
+              Estimasi total (Rp) *
               <input
                 type="number"
-                min={1}
-                max={999999}
-                name="quantity"
-                defaultValue={item?.data.quantity ?? 1}
                 required
+                min={1}
+                max={99999999999999}
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
               />
             </label>
-          )}
-          <label>
-            Estimasi total (Rp) *
-            <input
-              type="number"
-              required
-              min={1}
-              max={99999999999999}
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-            />
-          </label>
-        </div>
-      )}
-      {config.fields.map((f, i) => (
-        <Field key={i} index={i} field={f} value={item?.data.extra[i]} />
-      ))}
-      <label>
-        {purchase ? 'Alasan pembelian' : 'Alasan pengajuan'} *
-        <textarea
-          required
-          rows={3}
-          name="reason"
-          maxLength={2000}
-          defaultValue={item?.data.reason}
-        />
-      </label>
-      {keep.map((f) => (
-        <div key={f.id} className="between">
-          {f.name}
-          <button
-            type="button"
-            className="btn"
-            onClick={() => setKeep(keep.filter((x) => x.id !== f.id))}
-          >
-            Lepas
+          </div>
+        )}
+        {config.fields.map((f, i) => (
+          <Field key={i} index={i} field={f} value={item?.data.extra[i]} />
+        ))}
+        <label>
+          {purchase ? 'Alasan pembelian' : 'Alasan pengajuan'} *
+          <textarea
+            required
+            rows={3}
+            name="reason"
+            maxLength={2000}
+            defaultValue={item?.data.reason}
+          />
+        </label>
+        {keep.map((f) => (
+          <div key={f.id} className="between">
+            {f.name}
+            <button
+              type="button"
+              className="btn"
+              onClick={() => setKeep(keep.filter((x) => x.id !== f.id))}
+            >
+              Lepas
+            </button>
+          </div>
+        ))}
+        <label>
+          Lampiran
+          <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" name="file" />
+          <small>PDF, JPG, PNG · 5 berkas · 10 MB per berkas · total 25 MB</small>
+        </label>
+      </div>
+      <section className="preview">
+        <h2>Jalur persetujuan</h2>
+        {config.billable && <p>{amount ? money(Number(amount)) : 'Isi estimasi total'}</p>}
+        <ol aria-live="polite">
+          {path.map((role, i) => (
+            <li className="between" key={i}>
+              <b>{role}</b>
+              <small>
+                {config.finance && i === path.length - 1
+                  ? 'Pemberitahuan'
+                  : `${config.steps[i].hours} jam`}
+              </small>
+            </li>
+          ))}
+        </ol>
+        {config.conditional && (
+          <p>Di atas {money(config.limit)}, ada satu tahap persetujuan tambahan.</p>
+        )}
+      </section>
+      <div className="stack actions">
+        {warning && (
+          <p role="alert" className="danger">
+            {warning}
+          </p>
+        )}
+        <div className="row flex-wrap">
+          <button className="btn mr-auto" type="button" onClick={cancel}>
+            Kembali
+          </button>
+          <button className="primary" disabled={pending || oldDraft} value="submit">
+            Kirim pengajuan
+          </button>
+          <button className="btn" disabled={pending} formNoValidate value="draft">
+            Simpan draf
           </button>
         </div>
-      ))}
-      <label>
-        Lampiran
-        <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" name="file" />
-        <small>PDF, JPG, PNG · 5 berkas · 10 MB per berkas · total 25 MB</small>
-      </label>
-      <div className="preview">
-        <b>{config.billable ? money(Number(amount)) : 'Jalur persetujuan'}</b>
-        <p>{route(view, config, Number(amount)).join(' → ')}</p>
-      </div>
-      {warning && (
-        <p role="alert" className="danger">
-          {warning}
-        </p>
-      )}
-      <div className="row flex-wrap">
-        <button className="btn mr-auto" type="button" onClick={cancel}>
-          Kembali
-        </button>
-        <button className="primary" disabled={pending || oldDraft} value="submit">
-          Kirim pengajuan
-        </button>
-        <button className="btn" disabled={pending} formNoValidate value="draft">
-          Simpan draf
-        </button>
       </div>
     </form>
   );
@@ -539,6 +561,7 @@ function Editor({
           {finance && <li>Notifikasi Finance</li>}
         </ol>
         <h3>Pratinjau formulir</h3>
+        {!types.length && <p>Formulir ini hanya memakai kolom standar.</p>}
         <fieldset disabled className="stack">
           {types.map((f, i) => (
             <Field key={i} field={f} index={i} />
@@ -550,6 +573,7 @@ function Editor({
             : 'Hanya Admin yang dapat menerbitkan aturan baru.'}
         </p>
         <h3>Riwayat versi</h3>
+        {!history.length && <p>Versi pertama akan muncul setelah alur diterbitkan.</p>}
         {history.map((v) => (
           <div key={v.num} className="between">
             <b>

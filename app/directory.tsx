@@ -88,12 +88,32 @@ export function Onboard() {
     </div>
   );
 }
+export function Avatar({ person }: { person: string }) {
+  return (
+    <span className="avatar" data-tint={person.charCodeAt(0) % 4} aria-hidden>
+      {person
+        .split(' ')
+        .map((s) => s[0])
+        .slice(0, 2)
+        .join('')}
+    </span>
+  );
+}
+
 export function AccountSettings({ view: v }: { view: View }) {
   const space = v.spaces.find((s) => s.id === v.me.space)!;
   return (
     <div className="split">
       <section className="panel inset stack">
-        <h2>Profil saya</h2>
+        <div className="row profile">
+          <Avatar person={v.me.name} />
+          <div>
+            <h2>Profil saya</h2>
+            <p>
+              {v.me.role} · {space.name}
+            </p>
+          </div>
+        </div>
         <Action op="profile" view={v} button="Simpan profil">
           <label>
             Nama tampilan
@@ -180,7 +200,7 @@ function Person({ v, m, demo }: { v: View; m?: Member; demo: boolean }) {
 export function Team({ view: v, demo }: { view: View; demo: boolean }) {
   const admin = v.me.role === 'Admin';
   return (
-    <div className={admin ? 'split' : 'form'}>
+    <div className={admin ? 'split' : 'split team'}>
       <section className="panel inset stack">
         <h2>Direktori</h2>
         {v.members.map((m) => {
@@ -191,10 +211,23 @@ export function Team({ view: v, demo }: { view: View; demo: boolean }) {
               <Person v={v} demo={demo} m={m} />
             </details>
           ) : (
-            <p key={m.id}>{label}</p>
+            <div className="row" key={m.id}>
+              <Avatar person={m.name} />
+              <span>
+                {m.name}
+                {!m.active && ' (nonaktif)'}
+              </span>
+              <p className="ml-auto">{m.role}</p>
+            </div>
           );
         })}
       </section>
+      {!admin && (
+        <section className="empty">
+          <h2>{v.spaces.find((s) => s.id === v.me.space)?.name}</h2>
+          <p>{v.members.filter((m) => m.active).length} anggota aktif</p>
+        </section>
+      )}
       {admin && (
         <section className="panel inset stack">
           <h2>{demo ? 'Tambah anggota simulasi' : 'Undang anggota'}</h2>

@@ -33,7 +33,7 @@ import {
 } from '../lib/model';
 import { save, switchTo, logout } from './actions';
 import { Builder, RequestForm } from './forms';
-import { AccountSettings, Team } from './directory';
+import { AccountSettings, Avatar, Team } from './directory';
 import { Report } from './report';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -53,23 +53,12 @@ const screens = {
 type Screen = keyof typeof screens;
 const name = (v: View, id: string | null) => v.members.find((m) => m.id === id)?.name ?? 'Sistem';
 const overdue = (v: View, r: Item) => !!r.task && Date.parse(r.task.due) <= Date.parse(v.now);
-function Avatar({ person }: { person: string }) {
-  return (
-    <span className="avatar" data-tint={person.charCodeAt(0) % 4} aria-hidden>
-      {person
-        .split(' ')
-        .map((s) => s[0])
-        .slice(0, 2)
-        .join('')}
-    </span>
-  );
-}
 function Logo() {
   return (
     <div className="logo">
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden>
         <path d="M3 26 14 5a2.3 2.3 0 0 1 4 0l11 21h-7l-6-12-6 12z" fill="currentColor" />
-        <path d="M13 26l3-6 3 6z" fill="#2563eb" />
+        <path d="M13 26l3-6 3 6z" fill="var(--blue)" />
       </svg>
       Alur
     </div>
@@ -231,6 +220,7 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
             Kenali Alur ↗
           </Link>
         </nav>
+        <div className="skyline" aria-hidden="true" />
         <div className="account">
           {!realtime ? (
             <label>
@@ -381,13 +371,30 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
                 </button>
               ))}
               {!rows.length && (
-                <p className="empty">
-                  {query || filter
-                    ? 'Tidak ada hasil yang cocok.'
-                    : queue
-                      ? 'Semua tugas sudah ditangani.'
-                      : 'Belum ada pengajuan.'}
-                </p>
+                <div className="empty">
+                  {query || filter ? (
+                    <>
+                      <h2>Tidak ada hasil yang cocok.</h2>
+                      <button className="btn" onClick={() => go(screen)}>
+                        Hapus pencarian dan filter
+                      </button>
+                    </>
+                  ) : queue ? (
+                    <>
+                      <h2>Semua tugas sudah ditangani.</h2>
+                      <p>Tugas baru akan muncul di sini saat giliran Anda meninjau.</p>
+                    </>
+                  ) : (
+                    <>
+                      <h2>Belum ada pengajuan.</h2>
+                      <p>
+                        {requester && versions.length > 0
+                          ? 'Pilih “Pengajuan baru” untuk mengisi formulir pertama Anda.'
+                          : 'Pengajuan yang dapat Anda lihat akan muncul di sini.'}
+                      </p>
+                    </>
+                  )}
+                </div>
               )}
             </section>
             {item && (
@@ -443,7 +450,12 @@ export default function Workspace({ view: v, realtime }: { view: View; realtime?
                 </button>
               );
             })}
-            {!notices.length && <p className="empty">Belum ada pemberitahuan.</p>}
+            {!notices.length && (
+              <div className="empty">
+                <h2>Belum ada pemberitahuan.</h2>
+                <p>Kabar tentang tugas dan pengajuan Anda akan muncul di sini.</p>
+              </div>
+            )}
           </section>
         )}
         {screen === 'account' && <AccountSettings view={v} />}
