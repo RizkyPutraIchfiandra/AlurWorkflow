@@ -1,0 +1,13 @@
+node_modules/
+.next/
+.env*
+!.env.example
+.taste-skill/
+.playwright-mcp/
+.alur*/
+*.tsbuildinfo
+next-env.d.ts
+playwright-report/
+test-results/
+supabase/.temp/
+supabase/.branches/
