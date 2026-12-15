@@ -1,6 +1,12 @@
 # Alur — Business Workflow Automation
 
-Pilot pengajuan pembelian untuk beberapa perusahaan. Pemohon dapat mengikuti proses dari draf sampai keputusan akhir. Admin dapat mengubah penyetuju, tenggat, ambang nominal dan kolom formulir tanpa mengubah kode.
+[Tur interaktif](https://alur-workflow.vercel.app/) · [Video demo](https://alur-workflow.vercel.app/alur.mp4) · [Studi kasus](docs/07-studi-kasus.md)
+
+Alur mengelola pengajuan pembelian, cuti, lembur, reimbursement, perjalanan dinas, aset dan anggaran di beberapa perusahaan. Admin menyusun tahap dan kolom formulir tanpa kode. Pengajuan menyimpan versi proses saat dibuat.
+
+![Kotak masuk dengan tugas aktif dan riwayat keputusan](public/inbox.jpg)
+
+Situs publik menampilkan simulasi dan data contoh. Ruang kerja penuh dapat dicoba secara lokal. Aktivasi cloud memerlukan [Supabase dan konfigurasi email](docs/04-supabase.md).
 
 ## Menjalankan demo di Windows
 
@@ -23,18 +29,18 @@ Pada tampilan awal, **Andi Wijaya** memiliki enam tugas contoh di **Nusantara Te
 3. Ulangi keputusan dengan **Manajer · Sari Lestari**, lalu **Direktur · Hendra Kusuma**.
 4. Pilih **Finance · Nisa Putri**. Periksa notifikasi dan riwayat pengajuan yang disetujui. Finance tidak mengambil keputusan tambahan.
 5. Bandingkan dengan total `10000000`. Pada aturan awal, persetujuan Manajer sudah cukup. Direktur baru diperlukan mulai `10000001`.
-6. Pilih **Admin · Rina Hartono** → **Aturan pembelian**. Tambahkan kolom wajib atau ubah ambang, terbitkan versi baru dan buat pengajuan lain untuk melihat perbedaannya.
+6. Pilih **Admin · Rina Hartono** → **Desain alur**. Tambahkan kolom wajib atau ubah ambang, terbitkan versi baru dan buat pengajuan lain untuk melihat perbedaannya.
 
 **Dewi Sari** dan **Bagus Putra** adalah dua pemohon lain. Pergantian akun berlaku pada tab yang berbagi cookie. Untuk demonstrasi bersamaan gunakan profil browser yang berbeda.
 
 ## Data dan arsitektur
 
 - `app/`: Next.js App Router, React, TypeScript dan Tailwind CSS. Formulir pengajuan serta editor menggunakan kontrak di `lib/model.ts`.
-- `app/actions.ts` dan `lib/server.ts`: validasi, pemilihan workspace dan pemanggilan `alur_read` / `alur_write`. Mesin persetujuan, versi, tugas, audit dan notifikasi berada di [migrasi inti](supabase/migrations/20261215000100_alur.sql).
+- `app/actions.ts`, `app/account-actions.ts` dan `lib/server.ts`: sesi dan RPC `alur_read`, `alur_write`, `alur_directory`. [Migrasi](supabase/migrations/) berurutan untuk inti, layanan cloud, workflow, direktori dan email. PGlite memakai inti, workflow dan direktori.
 - `lib/local.ts`: PGlite satu proses, data di `.alur-data/`. Hanya database yang belum memiliki skema `alur` yang menerima migrasi awal dan contoh. Deadline diproses saat data dibaca; tab aktif memuat ulang data setiap 60 detik.
 - `lib/files.ts` dan `app/files/`: PDF, JPG atau PNG, maksimum 5 lampiran, 10 MB per berkas dan 25 MB total. Berkas demo berada di `.alur-files/`. Lampiran yang dilepas dari formulir bisa tetap tercatat dalam riwayat.
 
-Untuk memulai ulang dengan data contoh baru, hentikan server dan pindahkan **kedua** folder data ke satu lokasi cadangan di luar proyek. Jalankan kembali server. Jangan membuka satu database lokal dari beberapa proses aplikasi.
+Untuk mencadangkan demo, hentikan server dan salin `.alur-data/` serta `.alur-files/` (jika ada) sebagai satu paket di luar proyek. Untuk memulihkan, hentikan server, pindahkan kedua folder aktif ke lokasi cadangan lain, lalu salin paket yang dipilih ke akar proyek. Jangan gabungkan folder dari waktu berbeda. Jalankan kembali server dan cocokkan nomor PR, riwayat dan isi lampiran. Jangan membuka satu database lokal dari beberapa proses aplikasi.
 
 ## Pemeriksaan
 
@@ -54,5 +60,8 @@ npm.cmd run e2e
 - [Analisis sistem: SRS, ERD, urutan keputusan dan rancangan layar](docs/02-sistem.md)
 - [Skenario dan catatan penerimaan pengguna](docs/03-uat.md)
 - [Konfigurasi Supabase untuk staging](docs/04-supabase.md)
+- [Use case, aktivitas dan matriks ketertelusuran](docs/05-analisis.md)
+- [Panduan pengguna](docs/06-panduan.md)
+- [Studi kasus dan bukti pengujian](docs/07-studi-kasus.md)
 
-Pilot saat ini berfokus pada pembelian dengan tiga tahap. Daftar anggota belum mencakup undangan. Kanvas visual, alur paralel dan integrasi lanjutan masuk roadmap. Verifikasi cloud dan persetujuan UAT masih diperlukan sebelum rilis produksi.
+`tests/platform.spec.ts` memeriksa cuti, laporan, editor, aksesibilitas dan waktu navigasi. `tests/postgres.sh` berjalan di PostgreSQL sementara milik CI. Pengambilan media terpisah: jalankan `$env:ALUR_CAPTURE='1'` kemudian `npm.cmd run e2e -- capture.spec.ts` setelah build di sesi PowerShell khusus. Simpan video dari `test-results` sebelum menjalankan tes lain. Pengambilan ulang mengganti empat JPG di `public/`.

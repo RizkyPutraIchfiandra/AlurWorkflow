@@ -1,6 +1,6 @@
 # Alur · Setiap pengajuan punya alurnya.
 
-## Project charter dan BRD — pilot pembelian
+## Project charter dan BRD — dari pembelian ke tujuh proses
 
 **Masalah.** Di perusahaan manufaktur, persetujuan lewat chat dan spreadsheet memisahkan nilai pembelian, alasan revisi, penanggung jawab dan waktu keputusan. Finance sulit mengetahui penawaran mana yang disetujui. Ini hipotesis untuk divalidasi bersama pengguna pilot, bukan temuan riset lapangan.
 
@@ -35,9 +35,13 @@ flowchart TD
 - BR05: SLA awal 24/48/72 jam kalender per tahap, pengingat 4/8/12 jam sebelum tenggat. Keterlambatan memicu pemberitahuan, bukan persetujuan otomatis.
 - Pilot diterima jika jalur biasa, besar, tolak, revisi, pembatalan, tampilan Finance, batas hak dan bukti riwayat dapat diperagakan ulang. Tidak ada transaksi bank atau pembelian otomatis.
 
-## Urutan rilis
+## Perluasan lintas perusahaan
 
-1. Fase 0–1: charter, BRD, skenario, arsitektur, model data, rancangan layar. Validasi pengguna dilakukan terpisah.
-2. Fase 2–6: fondasi, workspace, template, mesin alur dan kotak masuk. Demonstrasikan dua nominal terlebih dahulu.
-3. Fase 7–10: lampiran privat, audit, notifikasi, SLA, ringkasan, uji integrasi, UAT, pemulihan dan rilis.
-4. V1.1: kanvas visual, kalender kerja, analisis hambatan, email. V2: proses paralel, integrasi, subalur. Estimasi awal MVP 13–17 minggu @12–15 jam/minggu, perlu diukur ulang setelah pilot.
+- BR06: setiap perusahaan mengelola anggota, zona waktu dan versi proses sendiri. Undangan berlaku tujuh hari untuk email penerima. Satu akun dapat bergabung ke beberapa perusahaan.
+- BR07: admin menyusun 1–12 tahap berurutan dan hingga 12 kolom tambahan. Syarat nominal hanya berlaku untuk tahap terakhir. Cuti, lembur dan aset tidak memerlukan nominal pada konfigurasi awal. Reimbursement, perjalanan dinas dan anggaran memberi tahu Finance setelah keputusan akhir.
+- BR08: laporan mengikuti akses pengguna. Periode mengacu pada tanggal pembaruan di zona perusahaan. Data yang diekspor mengikuti filter aktif.
+- BR09: notifikasi aplikasi menjadi catatan utama. Email tambahan memerlukan persetujuan anggota. Gangguan pengiriman email tidak boleh menunda putusan.
+
+## Batas rilis
+
+Tur portofolio menggunakan data simulasi. Pilot operasional menunggu uji layanan cloud, pemulihan lampiran dan [penerimaan pengguna](03-uat.md). Kalender hari kerja, persetujuan paralel, pembayaran dan integrasi ERP berada di luar cakupan versi ini.

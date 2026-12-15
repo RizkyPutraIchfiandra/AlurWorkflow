@@ -22,6 +22,7 @@ test('pembelian besar melalui tiga keputusan sampai ke Finance', async ({ page }
   ]) {
     await switchAccount(name);
     await page.getByRole('button', { name: /Mesin potong UAT/ }).click();
+    await expect(page.getByRole('heading', { name: 'Mesin potong UAT' })).toBeVisible();
     await page.getByRole('button', { name: 'Setujui', exact: true }).click();
     await expect(page.getByText('Persetujuan tercatat.')).toBeVisible();
   }

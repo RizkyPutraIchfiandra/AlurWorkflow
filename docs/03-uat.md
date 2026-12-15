@@ -18,6 +18,19 @@ Mulai dari aturan versi 1, batas Rp10.000.000 dan SLA 24/48/72 jam. Gunakan [pan
 | U10 · Lampiran | Simpan draf dengan gambar valid, buka kembali, unduh, lalu coba berkas dengan format keliru. | Hasil unduhan sama dengan aslinya. Berkas yang salah ditolak dengan pesan yang jelas. |
 | U11 · BR04 | Minta revisi PR versi 1 senilai Rp7 juta. Terbitkan versi 2 dengan batas Rp5 juta serta kolom wajib baru. Kirim ulang PR lama dan buat PR baru senilai sama. | Revisi memakai versi 1 tanpa Direktur. PR baru memerlukan kolom baru dan Direktur. |
 
+## Skenario perluasan
+
+| ID | Langkah | Hasil yang diharapkan |
+|---|---|---|
+| U12 · BR06 | Daftar, verifikasi email, pulihkan kata sandi dan masuk kembali. Buat perusahaan, undang Supervisor dan terima pada akun kedua. | Supervisor masuk ke perusahaan yang benar. Undangan terpakai hilang. |
+| U13 · BR07 | Kirim cuti dengan tanggal terbalik, perbaiki lalu minta Supervisor menyetujui. | Tanggal terbalik ditolak. Cuti valid selesai tanpa nominal atau Finance. |
+| U14 · BR07 | Kirim lembur, aset, reimbursement, perjalanan dinas dan anggaran. | Dua proses pertama selesai di Supervisor, tiga lainnya di Manajer dan memberi tahu Finance. |
+| U15 · BR07 | Buat proses dengan kolom Topik. Geser Manajer sebelum Supervisor dan terbitkan. | Formulir baru memuat Topik dan urutan sesuai pratinjau. |
+| U16 · BR08 | Filter Cuti di Ringkasan. Unduh Excel dan simpan cetakan PDF. | Hanya data sesuai filter yang tampil. Periksa judul, tanggal, status dan tata letak. |
+| U17 · BR09 | Aktifkan email pada akun Supervisor, kirim pengajuan dari sesi lain. Nonaktifkan dan ulangi dengan pengajuan baru. | Notifikasi aplikasi muncul untuk keduanya, email hanya untuk yang pertama. Catat waktu masuk dan cek status penyedia. |
+
+Lihat [hasil teknis per kebutuhan](05-analisis.md). Gunakan perusahaan uji berbeda untuk skenario konfigurasi agar perubahan ambang U11 tidak memengaruhi kelompok lain.
+
 ## Catatan pelaksanaan
 
 Catat lingkungan, versi aplikasi, tanggal, nama penguji dan peran. Isi satu baris per skenario. Untuk kegagalan, sertakan langkah reproduksi dan bukti uji ulang.

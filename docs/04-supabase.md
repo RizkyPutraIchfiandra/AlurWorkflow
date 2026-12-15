@@ -8,46 +8,28 @@ Gunakan proyek staging kosong. Di SQL Editor, jalankan sekali secara berurutan:
 
 1. [Migrasi inti](../supabase/migrations/20261215000100_alur.sql) membuat skema `alur` serta RPC `public.alur_read` dan `public.alur_write`.
 2. [Migrasi layanan](../supabase/migrations/20261215000200_services.sql) memasang jadwal `alur-deadlines` setiap lima menit, notifikasi Realtime privat dan bucket privat `request-attachments` beserta kebijakan aksesnya.
+3. [Mesin workflow](../supabase/migrations/20261215000300_workflows.sql) menambahkan proses, tahap fleksibel dan penomoran versi.
+4. [Direktori](../supabase/migrations/20261215000400_directory.sql) menambahkan onboarding dan pengaturan anggota.
+5. [Antrean email](../supabase/migrations/20261215000500_mail.sql) membutuhkan Vault, pg_net dan Cron. Periksa ketersediaan layanan sebelum memasang.
 
 Periksa hasil setiap migrasi sebelum melanjutkan. Biarkan skema `alur` internal. Jangan menjalankan seed PGlite di Supabase.
 
-## 2. Buat anggota dan aturan awal
+## 2. Aktifkan akun dan onboarding
 
-Di **Authentication → Users**, buat enam akun uji dengan email, kata sandi dan email terkonfirmasi. Salin UUID masing-masing. Ganti enam penanda `<...>` di bawah dengan UUID tersebut sebelum menjalankan blok ini sekali di SQL Editor. Nama di bawah adalah contoh.
+Aktifkan konfirmasi email dan tetapkan Site URL ke alamat HTTPS lingkungan yang diuji. Sesuaikan tautan di templat **Confirm signup** dan **Reset password** dengan handler `app/auth/confirm/route.ts`, masing-masing:
 
-```sql
-do $$
-declare
-  w uuid;
-  supervisor_id uuid := '<supervisor>';
-  manager_id uuid := '<manajer>';
-  director_id uuid := '<direktur>';
-  admin_id uuid := '<admin>';
-  config_v1 jsonb;
-begin
-  insert into alur.workspaces(name) values ('Pilot Staging') returning id into w;
-  insert into alur.members(space,id,name,role) values
-    (w,supervisor_id,'Andi Wijaya','Supervisor'),
-    (w,manager_id,'Sari Lestari','Manajer'),
-    (w,director_id,'Hendra Kusuma','Direktur'),
-    (w,admin_id,'Rina Hartono','Admin'),
-    (w,'<finance>','Nisa Putri','Finance');
-  insert into alur.members(space,id,name,role,supervisor)
-    values(w,'<pemohon>','Rizky Pratama','Pemohon',supervisor_id);
-  config_v1 := jsonb_build_object(
-    'limit',10000000,
-    'steps',jsonb_build_array(
-      jsonb_build_object('user','direct','hours',24),
-      jsonb_build_object('user',manager_id,'hours',48),
-      jsonb_build_object('user',director_id,'hours',72)),
-    'fields','[{"label":"Kategori","type":"select","options":"Peralatan IT, Produksi, Kantor, Logistik","required":true}]'::jsonb);
-  insert into alur.versions(space,num,config,author) values(w,1,config_v1,admin_id);
-end $$;
+```text
+{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email
+{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery
 ```
+
+Sesudah langkah 3, daftar di `/akun?mode=signup`, verifikasi lalu buat ruang kerja. Ikuti [panduan anggota](06-panduan.md). Tes pemulihan dengan email penguji dan kata sandi baru. Undangan keanggotaan memakai ID perusahaan yang dibagikan admin secara terpisah.
 
 ## 3. Hubungkan aplikasi
 
-Salin `.env.example` menjadi `.env.local`, aktifkan kedua baris dan masukkan URL proyek serta **publishable key**. Aplikasi meneruskan keduanya ke klien Realtime. Jangan gunakan service role atau secret key. Pastikan `ALUR_TEST` tidak diaktifkan. Mulai ulang server, lalu masuk menggunakan akun staging. Pemilih akun demo digantikan tombol **Keluar**.
+Tambahkan `SUPABASE_URL` dan `SUPABASE_PUBLISHABLE_KEY` sesuai `.env.example` ke `.env.local` tanpa menimpa entri yang ada. Pasang juga di lingkungan staging Vercel, lalu deploy ulang. Keduanya diteruskan ke klien Realtime. Jangan gunakan service role atau secret key. Biarkan `ALUR_TEST` tidak disetel. Mulai ulang server lalu masuk sebagai penguji.
+
+Di Vault, konfigurasi `alur_resend_key`, `alur_sender` (pengirim domain terverifikasi) dan `alur_site` (URL HTTPS aplikasi). Aktifkan **Pengaturan → Notifikasi email** untuk akun uji. Satu notifikasi menyimpan satu entri antrean. `alur-email` berjalan tiap menit, mengambil maksimal dua per siklus dan mencoba hingga empat kali dengan jarak lima menit selama usia notifikasi kurang dari 23 jam. `accepted_at` menandai penerimaan API, bukan bukti email masuk. Cocokkan dengan status penyedia dan kotak masuk. Periksa penumpukan sebelum menambah pengguna. Email verifikasi dan pemulihan dikelola Supabase Auth secara terpisah.
 
 ## 4. Verifikasi sebelum rilis
 
@@ -56,3 +38,10 @@ Salin `.env.example` menjadi `.env.local`, aktifkan kedua baris dan masukkan URL
 - Uji unggah dan unduh dari bucket privat, termasuk berkas mendekati batas aplikasi. Periksa juga batas ukuran permintaan di hosting tujuan.
 - Penyimpanan objek cloud dan RPC tidak berada dalam satu transaksi. Unggahan terputus dapat menyisakan objek tanpa referensi. Sebelum membersihkannya, periksa semua snapshot `alur.events` termasuk revisi terdahulu. Pembersihan otomatis belum tersedia.
 - Uji pemulihan database dan lampiran sebelum memakai data operasional.
+
+## 5. Latihan pemulihan
+
+1. Tetapkan sasaran kehilangan data dan waktu pemulihan bersama pemilik proses. Catat waktu, versi skema, jumlah pengajuan, tugas terbuka dan peristiwa. Buat backup database serta salinan terpisah objek privat dengan nama jalur, ukuran dan hash. Simpan di luar repositori, dengan akses terbatas.
+2. Pulihkan ke proyek **terisolasi**. Matikan pengiriman email dan jadwal sebelum menghubungkan aplikasi. Pastikan ID akun Auth cocok dengan anggota. Pulihkan bucket dan objek pada jalur yang sama. Jangan menghubungkan hasil restore uji ke produksi.
+3. Bandingkan jumlah baris, status, satu tugas aktif per pengajuan pending, hash lampiran saat ini dan snapshot lama. Jalankan U01, U07, U08 dan U10. Catat selisih waktu dan hasil sebelum penanggung jawab mengizinkan perpindahan.
+4. CI menguji `pg_dump` dan `pg_restore` pada kontainer PostgreSQL sementara dengan identitas simulasi. Auth, Storage, Cron, Realtime dan Vault tetap memerlukan latihan tersendiri di staging.

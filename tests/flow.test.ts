@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { defaults, key, localCall, openLocal, localDirectory } from '../lib/local';
 
 let db: Awaited<ReturnType<typeof openLocal>>;
@@ -135,7 +136,8 @@ it('membatasi anggota dan menolak keputusan usang', async () => {
   await call(2, { op: 'approve', id, rev: 1 });
   await expect(call(2, { op: 'approve', id, rev: 1 })).rejects.toThrow(/berubah/);
   await expect(call(1, { op: 'cancel', id, rev: 1 })).rejects.toThrow(/berubah/);
-  await call(1, { op: 'cancel', id, rev: 2 });
+  const cancelled = await call(1, { op: 'cancel', id, rev: 2 });
+  expect(cancelled.requests.find((r) => r.id === id)?.status).toBe('cancelled');
   expect((await call(3)).requests.find((r) => r.id === id)?.task).toBeNull();
 });
 it('mempertahankan SLA ketika dialihkan dan mencatat keterlambatan sekali', async () => {
@@ -145,6 +147,10 @@ it('mempertahankan SLA ketika dialihkan dan mencatat keterlambatan sekali', asyn
   expect(result.requests.find((r) => r.id === id)?.task?.due).toBe(before.task?.due);
   await expect(call(2, { id, op: 'approve', rev: 2 })).rejects.toThrow(/berhak/);
   const next = await call(3);
+  await call(3);
+  const refreshed = (await call(3)).requests.find((r) => r.id === id)!;
+  expect(refreshed.status).toBe('pending');
+  expect(refreshed.events.filter((e) => e.action === 'Tenggat terlewati')).toHaveLength(1);
   expect(
     next.notices.filter((n) => n.request === id && n.message === 'Tenggat terlewati'),
   ).toHaveLength(1);
@@ -152,13 +158,101 @@ it('mempertahankan SLA ketika dialihkan dan mencatat keterlambatan sekali', asyn
 });
 it('revisi kembali ke supervisor dan tetap memakai ambang versi lama', async () => {
   const id = crypto.randomUUID();
-  await call(1, submit(id, 900));
+  await call(1, submit(id, 7500000));
   await call(2, { op: 'approve', id, rev: 1 });
   await call(3, { op: 'revise', id, rev: 2, note: 'Perbaiki harga' });
-  await call(6, { op: 'publish', rev: 1, data: { ...defaults, limit: 100 } });
-  const result = await call(1, submit(id, 700, 3));
-  expect(result.requests.find((r) => r.id === id)?.task?.assignee).toBe(key(2));
+  const fields = [
+    ...defaults.fields,
+    { label: 'Proyek', type: 'text', required: true, options: '' },
+  ];
+  const published = await call(6, {
+    op: 'publish',
+    rev: 1,
+    data: { ...defaults, fields, limit: 5000000 },
+  });
+  const result = await call(1, submit(id, 7000000, 3));
+  const revised = result.requests.find((r) => r.id === id)!;
+  expect(revised.task?.assignee).toBe(key(2));
+  expect(revised.events.map((e) => e.snapshot?.amount)).toEqual(
+    expect.arrayContaining([7500000, 7000000]),
+  );
+  expect(revised.events.some((e) => e.note === 'Perbaiki harga')).toBe(true);
   await call(2, { op: 'approve', id, rev: 4 });
   const approved = await call(3, { op: 'approve', id, rev: 5 });
   expect(approved.requests.find((r) => r.id === id)?.status).toBe('approved');
+  const fresh = { ...submit(crypto.randomUUID(), 7000000), version: published.versions[0].num };
+  await expect(call(1, fresh)).rejects.toThrow(/Proyek/);
+  await call(1, { ...fresh, data: { ...fresh.data, extra: ['Produksi', 'Gudang'] } });
+  await call(2, { op: 'approve', id: fresh.id, rev: 1 });
+  const current = await call(3, { op: 'approve', id: fresh.id, rev: 2 });
+  expect(current.requests.find((r) => r.id === fresh.id)?.task?.assignee).toBe(key(4));
+});
+
+it('memulihkan database dan lampiran dari satu salinan offline', async () => {
+  const root = await mkdtemp('.alur-restore-');
+  const source = `${root}/source`,
+    restored = `${root}/restored`;
+  const id = crypto.randomUUID(),
+    space = key(101);
+  const bytes = await readFile('public/form.jpg');
+  const file = { id: crypto.randomUUID(), name: 'contoh.jpg', size: bytes.length };
+  try {
+    const folder = `${source}/.alur-files/${space}/${id}`;
+    await mkdir(folder, { recursive: true });
+    await writeFile(`${folder}/${file.id}`, bytes);
+    const original = await openLocal(`${source}/.alur-data`);
+    try {
+      await localCall(original, key(1), space, {
+        ...submit(id, data.amount),
+        data: { ...data, files: [file] },
+      });
+    } finally {
+      await original.close();
+    }
+    await cp(source, `${root}/backup`, { recursive: true });
+    await cp(`${root}/backup`, restored, { recursive: true });
+    const recovered = await openLocal(`${restored}/.alur-data`);
+    try {
+      const view = await localCall(recovered, key(2), space);
+      const item = view.requests.find((r) => r.id === id)!;
+      expect(item.task?.assignee).toBe(key(2));
+      expect(item.events.some((e) => e.snapshot?.files[0]?.id === file.id)).toBe(true);
+      expect(item.data.files).toEqual([file]);
+      expect(
+        await readFile(`${restored}/.alur-files/${space}/${item.id}/${item.data.files[0].id}`),
+      ).toEqual(bytes);
+    } finally {
+      await recovered.close();
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+}, 30000);
+
+it('email opt-in: tidak ada pengiriman ganda setelah respons 2xx simulasi', async () => {
+  const migration = await readFile('supabase/migrations/20261215000500_mail.sql', 'utf8');
+  await db.exec(`create role anon; create schema net; create schema vault; create schema cron;
+    create table auth.users(id uuid,email text,email_confirmed_at timestamptz);
+    create table net._http_response(id bigint,status_code int);
+    create table vault.decrypted_secrets(name text,decrypted_secret text);
+    create function cron.schedule(text,text,text) returns int language sql as $$ select 1 $$;
+    create function net.http_post(url text,headers jsonb,body jsonb,timeout_milliseconds int)
+      returns bigint language sql as $$ select 42::bigint $$;
+    insert into vault.decrypted_secrets values ('alur_sender','test@example.org'),('alur_site','https://example.org'),('alur_resend_key','mock');
+    insert into auth.users values ('${key(2)}','supervisor@example.org',now());`);
+  await db.exec(
+    migration.replace('create extension if not exists pg_net with schema extensions;', ''),
+  );
+  const profile = { op: 'profile', name: 'Andi Wijaya' };
+  const notify = () =>
+    db.exec(`insert into alur.notices(space,recipient,request,message,occurrence)
+    values('${key(101)}','${key(2)}','${key(500)}','Test',gen_random_uuid()::text)`);
+  await notify();
+  await localDirectory(db, key(2), key(101), { ...profile, mail: true });
+  await notify();
+  await db.exec(`select alur.send_mail(); insert into net._http_response values(42,202);
+    update alur.outbox set next_try=now(); select alur.send_mail()`);
+  expect(
+    (await db.query('select attempts,accepted_at is not null as accepted from alur.outbox')).rows,
+  ).toEqual([{ attempts: 1, accepted: true }]);
 });

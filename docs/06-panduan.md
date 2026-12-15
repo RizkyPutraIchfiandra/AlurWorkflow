@@ -1,0 +1,56 @@
+# Panduan pengguna Alur
+
+Untuk melihat contoh tanpa akun, buka [tur produk](https://alur-workflow.vercel.app/). Untuk berlatih dengan data simulasi, jalankan [demo lokal](../README.md#menjalankan-demo-di-windows). Langkah akun cloud berlaku setelah [konfigurasi staging](04-supabase.md).
+
+## Masuk dan pilih perusahaan
+
+1. **Demo lokal:** pilih perusahaan dan **Akun demo**. Pastikan nama dan peran di navigasi sudah berubah sebelum bertindak. Di ponsel, buka menu untuk melihat pilihan tersebut.
+2. **Cloud:** daftar di `/akun?mode=signup` dengan kata sandi minimal 10 karakter. Verifikasi melalui email. Bila lupa kata sandi, minta tautan pemulihan dari halaman masuk lalu tetapkan kata sandi baru.
+3. Jika diundang, masuk dengan alamat email yang terdaftar pada undangan. Buka **Punya undangan?** saat pertama masuk atau dari **Pengaturan**. Masukkan ID ruang kerja dari admin lalu pilih **Terima undangan**.
+4. Untuk membuat perusahaan, isi **Daftarkan perusahaan**. Pembuat menjadi Admin. Pilih zona waktu perusahaan dan periksa nama ruang kerja di navigasi.
+
+## Admin: siapkan anggota
+
+Di **Anggota**, tambahkan Supervisor sebelum Pemohon karena setiap Pemohon memerlukan atasan langsung. Untuk pembelian bawaan, siapkan juga Manajer, Direktur dan Finance. Jika beberapa orang memegang peran Manajer atau Direktur, pilih nama penyetuju di **Desain alur** sebelum pengajuan dibuat.
+
+Di cloud, pilih **Buat undangan** dan bagikan ID ruang kerja kepada penerima secara terpisah. Undangan berlaku tujuh hari. Gunakan **Cabut undangan** bila alamat salah. Di demo, gunakan **Tambah akun demo** untuk langsung membuat anggota simulasi.
+
+Untuk menonaktifkan anggota lain, buka namanya di direktori, hapus centang **Aktif** dan simpan. Jika ditolak, periksa penugasan aktif, alur yang masih memakai namanya, pengajuan miliknya dan hubungan atasan. Selesaikan atau alihkan ketergantungan tersebut lebih dahulu.
+
+## Pemohon: kirim dan pantau
+
+![Contoh formulir pengajuan dengan rute persetujuan](../public/form.jpg)
+
+1. Pilih **Pengajuan baru** lalu **Jenis pengajuan**. Isi kolom bertanda wajib. Untuk pembelian, masukkan estimasi **total**, bukan harga satuan. Cuti memerlukan tanggal selesai yang tidak mendahului tanggal mulai.
+2. Lampirkan PDF, JPG atau PNG bila diperlukan. Batas aplikasi: 5 berkas, masing-masing hingga 10 MB, total hingga 25 MB. Hosting cloud dapat membatasi ukuran lebih lanjut.
+3. Lihat urutan persetujuan. Pilih **Simpan draf** untuk melanjutkan nanti atau **Kirim pengajuan**. Catat nomor PR dan buka **Pengajuan saya** untuk melihat status, penanggung jawab dan riwayat.
+4. Jika status **Perlu revisi**, baca catatan, perbaiki data dan kirim ulang. Alur dimulai lagi dari tahap pertama pada versi yang sama. Jika draf belum pernah dikirim dan versinya usang, buat pengajuan baru.
+5. Batalkan jika permintaan belum final dan tidak lagi diperlukan. Melepas lampiran dari formulir tidak menghapus salinan yang tercatat dalam riwayat sebelumnya.
+
+## Penyetuju dan Finance
+
+![Kotak masuk dan detail pengajuan](../public/inbox.jpg)
+
+Buka **Kotak masuk**, cari nomor PR atau judul lalu pilih barisnya. Cocokkan nomor, pemohon, nominal, bukti dan tenggat. Gunakan **Setujui**, **Tolak** atau **Minta revisi**. Dua tindakan terakhir memerlukan alasan. Di ponsel, **Daftar pengajuan** membawa Anda kembali ke daftar.
+
+Jika data telah berubah, muat ulang dan periksa riwayat sebelum mencoba lagi. Tugas terlambat tetap memerlukan keputusan. Admin dapat memilih **Alihkan kepada**, mengisi alasan dan menekan **Alihkan tugas**. Tenggat tidak berubah.
+
+Finance membuka **Notifikasi** lalu memilih pengajuan yang telah disetujui. Notifikasi tersebut tidak memerlukan persetujuan tambahan. Untuk ikut menerima email saat layanan aktif, centang **Notifikasi email (cloud)** di **Pengaturan** dan simpan profil.
+
+## Admin: ubah aturan tanpa kode
+
+![Editor alur dengan urutan dan pratinjau](../public/editor.jpg)
+
+1. Buka **Desain alur**, pilih proses yang ada atau **Buat alur**. Beri nama yang membedakan proses tersebut dari proses lain.
+2. Tentukan 1–12 tahap, penyetuju dan tenggat tiap tahap (1–999 jam kalender). Geser kartu atau gunakan tombol pengurutan. Periksa urutan di pratinjau.
+3. Untuk proses dengan nominal dan minimal dua tahap, tahap terakhir dapat dijalankan hanya jika nilai **lebih besar** dari batas. Atur pemberitahuan Finance sesuai kebutuhan.
+4. Pilih **Tambah kolom** hingga 12 kali. Untuk pilihan dan radio, pisahkan opsi dengan koma. Tentukan kolom wajib lalu periksa pratinjau. Untuk validasi rentang cuti bawaan, pertahankan kolom tanggal bernama **Tanggal mulai** dan **Tanggal selesai**.
+5. Pilih **Terbitkan versi**. Coba formulir sebagai Pemohon dengan nilai tepat di batas dan satu rupiah di atasnya sebelum digunakan tim.
+
+## Membaca dan menyimpan laporan
+
+![Ringkasan status dan durasi per tahap](../public/report.jpg)
+
+Di **Ringkasan**, pilih periode **pembaruan**, proses dan status. Laporan hanya berisi pengajuan yang dapat Anda lihat. Rata-rata waktu sampai putusan dihitung dari pengiriman pertama hingga disetujui atau ditolak, termasuk waktu revisi. Rata-rata per tahap juga memasukkan tugas aktif yang masih menunggu. Filter satu proses terlebih dahulu agar nomor tahap mudah dibandingkan.
+
+Gunakan **Unduh Excel** untuk menyimpan `Alur.xlsx`. Untuk PDF, pilih **Cetak / PDF**, pilih tujuan simpan sebagai PDF di browser, lalu periksa seluruh kolom pada pratinjau cetak. Gunakan orientasi mendatar jika tabel terpotong.

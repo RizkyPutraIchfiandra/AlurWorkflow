@@ -6,6 +6,7 @@ test('pengajuan cuti tidak memerlukan nominal dan berakhir di supervisor', async
   await page.goto('/');
   const actor = page.getByLabel('Akun demo');
   await actor.selectOption({ label: 'Pemohon · Rizky Pratama' });
+  await expect(page.locator('.account .row')).toContainText('Rizky Pratama');
   await page.getByRole('button', { name: 'Pengajuan baru' }).click();
   await page.getByLabel('Jenis pengajuan').selectOption({ label: 'Cuti' });
   await page.getByLabel('Judul pengajuan').fill('Cuti tahunan UAT');
@@ -18,7 +19,9 @@ test('pengajuan cuti tidak memerlukan nominal dan berakhir di supervisor', async
   await page.getByText('Kirim pengajuan').click();
   await expect(page.getByText('Pengajuan dikirim.')).toBeVisible();
   await actor.selectOption({ label: 'Supervisor · Andi Wijaya' });
+  await expect(page.locator('.account .row')).toContainText('Andi Wijaya');
   await page.getByRole('button', { name: /Cuti tahunan UAT/ }).click();
+  await expect(page.getByRole('heading', { name: 'Cuti tahunan UAT' })).toBeVisible();
   await page.getByRole('button', { name: 'Setujui', exact: true }).click();
   await expect(page.getByText('Persetujuan tercatat.')).toBeVisible();
   await page.getByRole('button', { name: 'Ringkasan' }).click();
@@ -30,6 +33,11 @@ test('pengajuan cuti tidak memerlukan nominal dan berakhir di supervisor', async
   await book.xlsx.readFile(await (await start).path());
   expect(book.worksheets[0].getCell('C2').value).toBe('Cuti tahunan UAT');
   expect(book.worksheets[0].rowCount).toBe(2);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.filters')).toBeHidden();
+  await expect(page.locator('tbody')).toContainText('Cuti tahunan UAT');
+  const pdf = await page.pdf({ format: 'A4', landscape: true });
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
 });
 
 test('admin mengurutkan tahap dengan drag, menerbitkan dan menjalankan formulir baru', async ({
@@ -65,7 +73,7 @@ test('admin mengurutkan tahap dengan drag, menerbitkan dan menjalankan formulir 
 test('aksesibilitas halaman publik dan kotak masuk, simulasi batas, waktu muat lokal', async ({
   page,
 }) => {
-  for (const path of ['/', '/kenalan']) {
+  for (const path of ['/', '/akun', '/kenalan']) {
     await page.goto(path);
     await page.addScriptTag({ content: source });
     const violations = await page.evaluate(async () => {

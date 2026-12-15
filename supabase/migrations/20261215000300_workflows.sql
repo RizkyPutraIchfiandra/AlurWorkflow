@@ -179,7 +179,10 @@ begin
     msg:=case when now()>=t.due then 'Tenggat terlewati' else 'Mendekati tenggat' end;
     insert into notices(space,recipient,request,message,occurrence)
       values(t.space,t.assignee,t.request,msg,t.id::text||msg) on conflict do nothing;
-    if found and now()>=t.due then
+    -- Penerima baru tetap diingatkan, tetapi satu tugas hanya punya satu peristiwa eskalasi.
+    if found and now()>=t.due and not exists(
+      select from notices where request=t.request and occurrence=t.id::text||msg and recipient<>t.assignee
+    ) then
       insert into events(request,action) values(t.request,msg);
       select case role when 'Supervisor' then 'Manajer' when 'Manajer' then 'Direktur' else 'Admin' end
         into escalate from members where space=t.space and id=t.assignee;
