@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 380" width="1280" height="380">
+  <title>Alur · Lacak tiap pengajuan.</title>
+  <desc>Kuri membawa formulir pengajuan melewati gedung kantor. Garis putus-putus melacak perjalanan pengajuan dari diajukan sampai disetujui.</desc>
+  <defs>
+    <pattern id="paper" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.5" fill="#c9dbe8"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="380" rx="32" fill="#f7fbfe"/>
+  <rect width="1280" height="380" rx="32" fill="url(#paper)"/>
+  <path d="M724 0H1248Q1280 0 1280 32V348Q1280 380 1248 380H646Q782 308 704 212T724 0" fill="#dfedff"/>
+  <image href="../illustrations/office-scene.svg" width="486" height="365" x="782" y="12"/>
+  <image href="../illustrations/kuri-mascot.svg" width="246" height="150" x="632" y="200"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M84 195Q300 182 570 190" stroke="#9cc6f7" stroke-width="14"/>
+    <path d="M576 86l14-27m6 44 24-13m-16 30 20-3" stroke="#4e86c4" stroke-width="6"/>
+    <path d="M166 311c66 13 150-38 116-24s22 40 66 20" stroke="#366589" stroke-width="3" stroke-dasharray="6 8"/>
+    <path d="M338 301l16 6-9 15" stroke="#366589" stroke-width="3"/>
+    <circle cx="96" cy="312" r="9" stroke="#17364d" stroke-width="3" fill="#ffba99"/>
+    <circle cx="430" cy="312" r="9" stroke="#17364d" stroke-width="3" fill="#9ce6c7"/>
+  </g>
+  <g fill="#17364d" font-family="Trebuchet MS, Arial, sans-serif" font-weight="bold">
+    <text x="78" y="170" font-size="115" letter-spacing="-6">Alur</text>
+    <text x="88" y="250" font-size="36" letter-spacing="-1">Lacak tiap pengajuan.</text>
+    <g font-size="21"><text x="118" y="319">Diajukan</text><text x="452" y="319">Disetujui</text></g>
+  </g>
+</svg>
