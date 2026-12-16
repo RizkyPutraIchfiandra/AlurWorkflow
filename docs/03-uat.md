@@ -1,6 +1,8 @@
 # Uji penerimaan pengguna — pilot pembelian
 
-**Status: menunggu pelaksanaan bersama pengguna.** Hasil otomatis di `tests/` adalah bukti teknis, bukan persetujuan bisnis.
+**Status: pengujian teknis selesai; persetujuan UAT bisnis menunggu pemilik proses.** Hasil otomatis di `tests/` adalah bukti teknis, bukan persetujuan bisnis.
+
+Pelaksanaan: 2026-12-16, commit `5b8fc1a`, production cloud `https://alur-workflow.vercel.app` serta suite lokal PGlite/Playwright dan CI PostgreSQL. Penguji: Rizky Putra Ichfiandra.
 
 Mulai dari aturan versi 1, batas Rp10.000.000 dan SLA 24/48/72 jam. Gunakan [panduan pergantian akun](../README.md#demo-lima-menit). Buat pengajuan baru untuk setiap skenario keputusan dan catat nomor PR. Jalankan perubahan konfigurasi terakhir.
 
@@ -37,6 +39,22 @@ Catat lingkungan, versi aplikasi, tanggal, nama penguji dan peran. Isi satu bari
 
 | ID / PR | Hasil aktual | Lulus / gagal / terblokir | Bukti atau isu | Penguji / tanggal |
 |---|---|---|---|---|
-| | | | | |
+| U01 · BR01 | Batas Rp10.000.000 berakhir Disetujui setelah Supervisor dan Manajer, dengan satu notifikasi Finance dan tanpa tugas Direktur. Uji production dengan nominal yang sama juga Disetujui. | Lulus (otomatis) | `tests/flow.test.ts`, `tests/pilot.spec.ts`, uji production 2026-12-16 | Rizky Putra Ichfiandra / 2026-12-16 |
+| U02 · BR01 | Rp10.000.001 tetap Menunggu setelah Manajer; pengajuan production Rp12.000.000 menunggu Direktur lalu Disetujui dan Finance diberi tahu setelah keputusan akhir. | Lulus (otomatis) | `tests/flow.test.ts`, uji production 2026-12-16 | Rizky Putra Ichfiandra / 2026-12-16 |
+| U03 · BR02 | Pengalihan tugas dengan alasan mempertahankan tenggat; penerima baru bisa memutuskan, penerima lama ditolak saat mencoba memutuskan. | Lulus (otomatis) | `tests/flow.test.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U04 · BR03 | Revisi Manajer mengembalikan pengajuan ke Supervisor; alasan, nominal lama dan nominal baru tercatat. | Lulus (otomatis) | `tests/dashboard.spec.ts`, `tests/flow.test.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U05 · BR03 | Penolakan tanpa alasan ditolak validasi; penolakan beralasan menghentikan alur dan Finance tidak menerima notifikasi. | Lulus (otomatis) | `tests/dashboard.spec.ts`, `tests/flow.test.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U06 · BR03 | Pembatalan pengajuan yang masih menunggu menghasilkan status Dibatalkan dan menutup tugas aktif. | Lulus (otomatis) | `tests/flow.test.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U07 · BR04 | Dua koneksi mencoba keputusan yang sama: hanya satu tercatat dan keputusan usang ditolak; hasil `pg_dump` dan `pg_restore` konsisten (`approved`, rev 2, 1 persetujuan, 0 tugas aktif, 0 undangan). | Lulus (otomatis) | CI job PostgreSQL `tests/postgres.sh` pada commit `5b8fc1a`, `tests/flow.test.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U08 · BR04 | Pengajuan tidak terlihat di ruang kerja lain atau oleh pemohon lain saat berpindah workspace/akun. | Lulus (otomatis) | `tests/flow.test.ts`, `tests/dashboard.spec.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U09 · BR05 | Tugas terlambat tetap Menunggu; pembacaan ulang tidak menggandakan pengingat dan pengalihan tidak menduplikasi peristiwa keterlambatan. | Lulus (otomatis) | `tests/flow.test.ts`; jadwal Cron cloud belum dipantau manual | Rizky Putra Ichfiandra / 2026-12-16 |
+| U10 · Lampiran | Berkas format keliru ditolak dengan pesan jelas; PNG valid tersimpan dan isi unduhan identik byte-per-byte; restore JPG lokal lulus. | Lulus (otomatis) | `tests/pilot.spec.ts`, `tests/flow.test.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U11 · BR04 | Revisi pengajuan lama tetap memakai versi 1 dan ambang lama; pengajuan baru memakai versi 2, kolom wajib baru, dan ambang baru. | Lulus (otomatis) | `tests/flow.test.ts`, `tests/pilot.spec.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U12 · BR06 | Daftar, membuat ruang kerja, mengundang Supervisor, pratinjau undangan, dan menerima undangan berhasil di production; verifikasi email dan pemulihan kata sandi belum dapat diuji. | Terblokir (sebagian) | Uji production 2026-12-16 (akun uji sudah dinonaktifkan, data uji sudah dibersihkan); email belum aktif karena belum ada domain terverifikasi | Rizky Putra Ichfiandra / 2026-12-16 |
+| U13 · BR07 | Tanggal cuti terbalik ditolak; cuti valid berakhir di Supervisor tanpa nominal dan tanpa notifikasi Finance. | Lulus (otomatis) | `tests/platform.spec.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U14 · BR07 | Lembur dan aset selesai di Supervisor; reimbursement, perjalanan dinas, dan anggaran memerlukan Manajer dan memberi tahu Finance. | Lulus (otomatis) | `tests/platform.spec.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U15 · BR07 | Proses baru dengan kolom Topik dan urutan Manajer sebelum Supervisor berhasil diterbitkan dan muncul di formulir pengajuan. | Lulus (otomatis) | `tests/platform.spec.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U16 · BR08 | Filter Cuti membatasi data dan ekspor; sel Excel, jumlah baris, tampilan cetak, dan header PDF sesuai. | Lulus (otomatis) | `tests/platform.spec.ts` | Rizky Putra Ichfiandra / 2026-12-16 |
+| U17 · BR09 | Notifikasi dalam aplikasi muncul sesuai peran; pengiriman email nyata belum dapat diuji karena pengirim email belum aktif. | Terblokir | `tests/platform.spec.ts` dan `tests/flow.test.ts` (simulasi); `Confirm email` dimatikan dan SMTP belum aktif karena belum ada domain terverifikasi | Rizky Putra Ichfiandra / 2026-12-16 |
 
 Keputusan rilis dicatat oleh pemilik proses setelah perwakilan peran meninjau hasil. Uji dua tab belum membuktikan perilaku dua transaksi PostgreSQL yang benar-benar serentak; lakukan pengujian tersebut di staging.
