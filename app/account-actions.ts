@@ -61,8 +61,9 @@ export async function auth(form: FormData) {
   if (op === 'forgot') {
     await db.auth.resetPasswordForEmail(email);
   } else if (password.length >= 10 && op === 'signup') {
-    const { error } = await db.auth.signUp({ email, password });
+    const { data, error } = await db.auth.signUp({ email, password });
     if (error) redirect(`/daftar?error=${encodeURIComponent(failure(error))}`);
+    if (data.session) redirect('/');
   } else if (password.length >= 10 && op === 'update') {
     const { error } = await db.auth.updateUser({ password });
     redirect(error ? `/atur-kata-sandi?error=${encodeURIComponent(failure(error))}` : '/');
