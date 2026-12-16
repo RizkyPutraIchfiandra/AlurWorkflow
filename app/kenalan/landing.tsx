@@ -43,6 +43,7 @@ export default function Landing({ mode }: { mode: 'local' | 'cloud' | 'postgres'
           Simulasi
         </a>
         <a href="#tur" className="wide-link">Tur produk</a>
+        <a href="#video" className="wide-link">Video</a>
         <a href="#panduan" className="guide-link">Panduan</a>
         <a href="#perusahaan" className="wide-link">Perusahaan</a>
         <Link className="entry" href={signedIn ? '/' : '/login'}>
@@ -171,6 +172,30 @@ export default function Landing({ mode }: { mode: 'local' | 'cloud' | 'postgres'
                 </button>
               ))}
             </div>
+          </div>
+        </section>
+        <section id="video">
+          <video
+            controls
+            playsInline
+            preload="none"
+            poster="/alur-poster.jpg"
+            width={1920}
+            height={1080}
+            aria-label="Video demo Alur: pengajuan monitor dua belas juta rupiah dari diajukan sampai disetujui"
+          >
+            <source src="/alur.mp4" type="video/mp4" />
+            <a href="/alur.mp4">Unduh video demo</a>
+          </video>
+          <div>
+            <h2>Dari meja ke meja</h2>
+            <p>
+              Ikuti pengajuan monitor Rp12 juta dalam dua menit bervoiceover: formulir, tiga tahap
+              persetujuan, revisi, notifikasi Finance, sampai ringkasan yang siap diunduh.
+            </p>
+            <a href="/alur.mp4" download>
+              Unduh video
+            </a>
           </div>
         </section>
         <Guide />
