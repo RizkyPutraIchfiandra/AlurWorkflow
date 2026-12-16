@@ -1,8 +1,8 @@
 # Studi kasus: siapa yang harus menyetujui pembelian ini?
 
-[Simulasi nominal](https://alur-workflow.vercel.app/#simulasi) · [Video 26,36 detik](https://alur-workflow.vercel.app/alur.mp4) · [Empat layar aplikasi](06-panduan.md)
+[Simulasi nominal](https://alur-workflow.vercel.app/kenalan#simulasi) · [Panduan peran](https://alur-workflow.vercel.app/kenalan#panduan) · [Empat layar aplikasi](06-panduan.md)
 
-Rizky meminta monitor senilai Rp12 juta. Supervisor memeriksa kebutuhan, Manajer memeriksa anggaran, lalu Direktur memutuskan karena total melebihi Rp10 juta. Finance menerima hasil akhir. Jika nilainya tepat Rp10 juta, proses berakhir setelah Manajer menyetujui. Skenario dan perusahaan ini fiktif.
+Pemohon meminta monitor senilai Rp12 juta. Supervisor memeriksa kebutuhan, Manajer memeriksa anggaran, lalu Direktur memutuskan karena total melebihi Rp10 juta. Finance menerima hasil akhir. Jika nilainya tepat Rp10 juta, proses berakhir setelah Manajer menyetujui. Skenario dan perusahaan ini fiktif. Ambang tersebut adalah contoh kebijakan internal.
 
 ## IT Business Analyst — memperjelas batas keputusan
 
@@ -27,12 +27,14 @@ Satu temuan saat uji regresi: pengalihan tugas yang sudah terlambat menghasilkan
 | Pemeriksaan | Hasil dan batas interpretasi |
 |---|---|
 | `npm.cmd test` | 17 tes lulus. Termasuk ketujuh templat bersama tes browser, versi, hak keputusan, pengalihan, antrean email simulasi dan pemulihan lokal. |
-| `npm.cmd run e2e` | 8 tes browser lulus, termasuk akses dashboard dari tur, isolasi antartab, navigasi 390 px, lampiran, editor, isi XLSX dan pembuatan PDF. Satu skenario perekaman dijalankan terpisah. |
-| Aksesibilitas otomatis | axe menemukan 0 pelanggaran untuk tag `wcag2a`, `wcag2aa`, `wcag21aa` pada `/`, `/akun` dalam mode demo dan `/kenalan`. Audit manual pembaca layar belum dilakukan. |
-| Waktu navigasi | Lima pengukuran lokal hingga judul kotak masuk terlihat setelah pembaruan visual: 244, 202, 215, 216, 203 ms. Median 215 ms. Sampel kecil, satu browser, data simulasi; belum mengukur beban serentak produksi. |
-| [CI PostgreSQL](https://github.com/RizkyPutraIchfiandra/alur-workflow/actions/runs/49498400635) | Pada `f9e0bd5` dua koneksi mencoba memutuskan pengajuan yang sama. Basis awal dan hasil restore masing-masing memuat satu persetujuan, revisi 2, tanpa tugas terbuka atau undangan tersisa. |
+| `npm.cmd run e2e` | 12 tes browser lulus. Ketujuh proses, revisi, penolakan, notifikasi Finance, isolasi antartab, pergantian perusahaan, navigasi maju/mundur, lampiran, editor, filter kosong dan terbalik, isi XLSX serta pembuatan PDF. Pengambilan media dijalankan terpisah. |
+| `npm.cmd run local:test` | Dua tes PostgreSQL lokal lulus, termasuk pratinjau undangan, keputusan lintas akun dan isolasi dua perusahaan bernama sama. |
+| Aksesibilitas | axe menemukan 0 pelanggaran untuk tag `wcag2a`, `wcag2aa`, `wcag21aa` pada `/`, `/login`, `/daftar` dan `/kenalan`. Fokus menu ponsel diuji dengan Enter, Tab dan Escape. Audit manual pembaca layar belum dilakukan. |
+| Waktu navigasi | Dua sampel lokal hingga judul kotak masuk terlihat: 199, 194, 232, 178, 198 ms (median 198 ms) dan 61, 59, 60, 56, 58 ms (median 59 ms). Satu browser, data simulasi; belum mengukur beban serentak produksi. |
+| Ekspor | Dalam contoh enam pengajuan, nomor dan judul di PDF sesuai dengan Excel. Setelah penyesuaian cetak, grafik dan enam baris muat di satu halaman A4 mendatar. Uji tata letak dengan 75 baris sintetis tambahan di browser mempertahankan urutan dan mengulang judul kolom pada setiap halaman. |
+| [CI PostgreSQL](../tests/postgres.sh) | Pada `f9e0bd5` dua koneksi mencoba memutuskan pengajuan yang sama. Basis awal dan hasil restore masing-masing memuat satu persetujuan, revisi 2, tanpa tugas terbuka atau undangan tersisa. |
 | Pemulihan lokal | Tes membuat database sementara dan JPG, menutup database, menyalin keduanya, lalu membuka hasil pemulihan di lokasi berbeda. Penanggung jawab, referensi riwayat dan isi lampiran sesuai. |
-| Tur produk | Empat tangkapan layar diperbarui. Rekaman baru memperlihatkan pembelian Rp12 juta sampai pemberitahuan Finance dan Ringkasan. Hasil `ffprobe`: H.264, 1440 × 960, 659 frame. |
+| Tur produk | Empat tangkapan layar 1440 × 960 diperbarui dari data simulasi. Rekaman lama ditarik dari versi lokal. |
 
 ## Cara menilai dampak bisnis
 

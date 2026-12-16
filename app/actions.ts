@@ -42,15 +42,15 @@ export async function switchTo(kind: 'actor' | 'space', id: string) {
   redirect('/');
 }
 export async function login(data: FormData) {
-  if (localAccounts()) redirect((await signInLocal(data, false)) ? '/' : '/akun?error=1');
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY) redirect('/akun');
+  if (localAccounts()) redirect((await signInLocal(data, false)) ? '/' : '/login?error=1');
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY) redirect('/login');
   const db = await client();
   const { error } = await db.auth.signInWithPassword({
     email: String(data.get('email')),
     password: String(data.get('password')),
   });
   (await cookies()).delete('space');
-  redirect(error ? '/akun?error=1' : '/');
+  redirect(error ? `/login?error=${encodeURIComponent(error.code ?? '1')}` : '/');
 }
 export async function logout() {
   const jar = await cookies();

@@ -41,7 +41,10 @@ export async function directory(w: string | null, cmd: Record<string, unknown>):
       cmd,
     );
   }
-  const { data, error } = await (await client()).rpc('alur_directory', { w, cmd });
+  const db = await client();
+  const { data, error } = cmd.op === 'accept'
+    ? await db.rpc('alur_join', {ticket: w, preview: JSON.parse(String(cmd.preview))})
+    : await db.rpc('alur_directory', { w, cmd });
   if (error) throw error;
   return data;
 }

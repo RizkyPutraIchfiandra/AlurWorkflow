@@ -28,7 +28,7 @@ export default async function Home() {
       <main className="login panel stack">
         <h1>Ruang kerja Alur</h1>
         <p>Belum ada ruang kerja yang dapat dimuat.</p>
-        <Onboard local={local} />
+        <Onboard local={local} simulated={demo} />
         <form action={logout}>
           <button className="btn">{demo ? 'Kembali ke akun awal' : 'Keluar'}</button>
         </form>
@@ -36,7 +36,7 @@ export default async function Home() {
     );
   return (
     <Workspace
-      key={view.me.space + view.me.id}
+      key={view.me.space + view.me.id + view.me.role}
       view={view}
       local={local}
       realtime={!local && url && key ? { url, key } : undefined}

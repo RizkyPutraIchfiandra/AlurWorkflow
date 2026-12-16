@@ -1,0 +1,10 @@
+# Batas penerapan aturan Indonesia
+
+Alur mencatat permintaan dan keputusan internal. Perusahaan perlu memeriksa ketentuan yang berlaku untuk sektor, hubungan kerja, perjanjian kerja, peraturan perusahaan dan perjanjian kerja bersama sebelum menggunakan data nyata.
+
+- **Pembelian.** Batas Rp10 juta, urutan penyetuju dan tenggat 24/48/72 jam merupakan contoh kebijakan internal. Admin dapat mengubahnya di Desain alur. Notifikasi Finance bukan bukti pembayaran.
+- **Cuti.** Pasal 79 UU Ketenagakerjaan sebagaimana diubah melalui [UU 6/2023](https://peraturan.go.id/id/uu-no-6-tahun-2023) menetapkan cuti tahunan paling sedikit 12 hari kerja setelah 12 bulan bekerja terus-menerus. Aplikasi memeriksa urutan tanggal. HR tetap memeriksa masa kerja, jenis cuti, kalender kerja dan saldo. Jangan memakai ketentuan cuti tahunan untuk membatasi hak cuti lain.
+- **Lembur.** [PP 35/2021](https://peraturan.go.id/id/pp-no-35-tahun-2021), khususnya Pasal 26–29, memuat batas umum 4 jam sehari dan 18 jam seminggu, dengan perlakuan berbeda untuk istirahat mingguan dan hari libur resmi. Periksa aturan sektor, perintah pengusaha, persetujuan pekerja tertulis atau digital, daftar realisasi, upah, istirahat serta makanan dan minuman bila lembur 4 jam atau lebih. Persetujuan Supervisor di aplikasi belum membuktikan semua kewajiban tersebut. Alur belum menghitung akumulasi mingguan atau upah.
+- **Data pribadi.** Gunakan data fiktif di demo. Untuk akun nyata, perusahaan harus menentukan dasar pemrosesan dan tujuan, membatasi data dan akses, memberikan informasi kepada subjek data, menetapkan retensi, menangani permintaan hak serta memiliki prosedur insiden sesuai [UU 27/2022](https://peraturan.go.id/id/uu-no-27-tahun-2022). Termasuk pemberitahuan tertulis paling lambat 3 × 24 jam jika terjadi kegagalan pelindungan data sesuai Pasal 46. Periksa lampiran, ekspor, cadangan, email dan layanan pihak ketiga dalam kebijakan tersebut. Jangan memasukkan data kesehatan ke alasan pengajuan umum.
+
+Catatan ini bukan pengesahan kepatuhan. Verifikasi perubahan peraturan dan pelaksanaan proses bersama HR serta penanggung jawab hukum dan pelindungan data.

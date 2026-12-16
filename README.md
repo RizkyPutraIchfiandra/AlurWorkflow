@@ -1,6 +1,6 @@
 # Alur — Business Workflow Automation
 
-[Buka dashboard demo](https://alur-workflow.vercel.app/dashboard) · [Tur interaktif](https://alur-workflow.vercel.app/) · [Video demo](https://alur-workflow.vercel.app/alur.mp4) · [Studi kasus](docs/07-studi-kasus.md)
+[Buka dashboard demo](https://alur-workflow.vercel.app/dashboard) · [Tur interaktif](https://alur-workflow.vercel.app/kenalan) · [Panduan peran](https://alur-workflow.vercel.app/kenalan#panduan) · [Studi kasus](docs/07-studi-kasus.md)
 
 Alur mengelola pengajuan pembelian, cuti, lembur, reimbursement, perjalanan dinas, aset dan anggaran di beberapa perusahaan. Admin menyusun tahap dan kolom formulir tanpa kode. Pengajuan menyimpan versi proses saat dibuat.
 
@@ -19,7 +19,7 @@ npm.cmd run build
 npm.cmd run local
 ```
 
-Buka [Buat akun](http://127.0.0.1:3101/akun?mode=signup) atau [Masuk](http://127.0.0.1:3101/akun). Setelah komputer dinyalakan ulang, cukup `npm.cmd run local` dari folder proyek. Setelah mengubah kode, hentikan aplikasi dan jalankan build ulang. [Panduan undangan](docs/06-panduan.md#akun-postgresql-lokal).
+Buka [Buat akun](http://127.0.0.1:3101/daftar) atau [Login](http://127.0.0.1:3101/login). Setelah komputer dinyalakan ulang, cukup `npm.cmd run local` dari folder proyek. Setelah mengubah kode, hentikan aplikasi dan jalankan build ulang. [Panduan undangan](docs/06-panduan.md#akun-postgresql-lokal).
 
 Saat pertama dijalankan, `scripts/local.mjs` memasang PostgreSQL 17.12 portabel, membuat database kosong dan menyimpan konfigurasi dalam `.alur-pg/`. Server web dan database hanya mendengarkan di `127.0.0.1`, masing-masing port 3101 dan 55432. Akun memakai kata sandi minimal 10 karakter dan sesi tujuh hari. Email hanya untuk identitas lokal, tanpa pengiriman email atau pemulihan kata sandi. Tenggat diperiksa saat membaca data. Vercel tidak memakai database ini.
 
@@ -41,7 +41,7 @@ Buka [http://127.0.0.1:3100](http://127.0.0.1:3100). Demo lokal memakai identita
 
 Pada tampilan awal, **Andi Wijaya** memiliki enam tugas contoh di **Nusantara Teknik**. Gunakan pilihan **Akun demo** di bagian bawah navigasi. Di ponsel, buka menu terlebih dahulu. **Lintas Karya** tersedia untuk mencoba alur dari kondisi kosong.
 
-1. Pilih **Pemohon · Rizky Pratama** → **Pengajuan baru**. Isi nama barang, 1 unit, total `15000000`, kategori dan alasan. Tambahkan penawaran jika perlu. Klik **Kirim pengajuan** dan catat nomor PR.
+1. Pilih **Pemohon · Maya Utami** → **Pengajuan baru**. Isi nama barang, 1 unit, total `15000000`, kategori dan alasan. Tambahkan penawaran jika perlu. Klik **Kirim pengajuan** dan catat nomor PR.
 2. Pilih **Supervisor · Andi Wijaya**. Buka nomor tadi di **Kotak masuk**, periksa detailnya lalu klik **Setujui**.
 3. Ulangi keputusan dengan **Manajer · Sari Lestari**, lalu **Direktur · Hendra Kusuma**.
 4. Pilih **Finance · Nisa Putri**. Periksa notifikasi dan riwayat pengajuan yang disetujui. Finance tidak mengambil keputusan tambahan.
@@ -53,7 +53,7 @@ Pada tampilan awal, **Andi Wijaya** memiliki enam tugas contoh di **Nusantara Te
 ## Data dan arsitektur
 
 - `app/`: Next.js App Router, React, TypeScript dan Tailwind CSS. Formulir pengajuan serta editor menggunakan kontrak di `lib/model.ts`.
-- `app/actions.ts`, `app/account-actions.ts` dan `lib/server.ts`: sesi dan RPC `alur_read`, `alur_write`, `alur_directory`. [Migrasi](supabase/migrations/) berurutan untuk inti, layanan cloud, workflow, direktori dan email. PGlite memakai inti, workflow dan direktori.
+- `app/actions.ts`, `app/account-actions.ts` dan `lib/server.ts`: sesi dan RPC `alur_read`, `alur_write`, `alur_directory`. [Migrasi](supabase/migrations/) berurutan untuk inti, layanan cloud, workflow, direktori, email dan undangan. Sebelum merilis ke cloud, terapkan `20261215000600_invitations.sql` setelah lima migrasi sebelumnya. PGlite memakai inti, workflow dan direktori.
 - `lib/local.ts`: PGlite satu proses, data di `.alur-data/`. Hanya database yang belum memiliki skema `alur` yang menerima migrasi awal dan contoh. Deadline diproses saat data dibaca; tab aktif memuat ulang data setiap 60 detik.
 - `lib/files.ts` dan `app/files/`: PDF, JPG atau PNG, maksimum 5 lampiran, 10 MB per berkas dan 25 MB total. Berkas demo berada di `.alur-files/`. Lampiran yang dilepas dari formulir bisa tetap tercatat dalam riwayat.
 
@@ -80,5 +80,6 @@ npm.cmd run e2e
 - [Use case, aktivitas dan matriks ketertelusuran](docs/05-analisis.md)
 - [Panduan pengguna](docs/06-panduan.md)
 - [Studi kasus dan bukti pengujian](docs/07-studi-kasus.md)
+- [Batas penerapan aturan Indonesia](docs/08-ketentuan.md)
 
-`tests/platform.spec.ts` memeriksa cuti, laporan, editor, aksesibilitas dan waktu navigasi. `tests/postgres.sh` berjalan di PostgreSQL sementara milik CI. Pengambilan media terpisah: jalankan `$env:ALUR_CAPTURE='1'` kemudian `npm.cmd run e2e -- capture.spec.ts` setelah build di sesi PowerShell khusus. Simpan video dari `test-results` sebelum menjalankan tes lain. Pengambilan ulang mengganti empat JPG di `public/`.
+`tests/platform.spec.ts` memeriksa enam proses selain pembelian, laporan, editor, aksesibilitas dan waktu navigasi. `tests/postgres.sh` berjalan di PostgreSQL sementara milik CI. Untuk memperbarui empat JPG di `public/` tanpa merekam video, jalankan `$env:ALUR_CAPTURE='photos'` kemudian `npm.cmd run e2e -- capture.spec.ts` setelah build di sesi PowerShell khusus.

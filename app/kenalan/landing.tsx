@@ -3,7 +3,9 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { money } from '../../lib/model';
-import { Send, ArrowUpRight, Bell, Clock3, Play } from 'lucide-react';
+import { defaults, people } from '../../lib/demo';
+import { Guide } from './guide';
+import { Send, ArrowUpRight, Bell, Clock3 } from 'lucide-react';
 
 const gallery = [
   [
@@ -21,16 +23,15 @@ const gallery = [
 ];
 export default function Landing({ mode }: { mode: 'local' | 'cloud' | 'postgres' | 'showcase' }) {
   const accounts = mode === 'cloud' || mode === 'postgres';
+  const signedIn = mode === 'local';
   const [amount, setAmount] = useState(12000000),
     [active, select] = useState(0);
   const [image, title, description] = gallery[active];
-  const far = amount > 10000000;
-  const route = [
-    ['Supervisor', 'Andi Wijaya', '24 jam'],
-    ['Manajer', 'Sari Lestari', '48 jam'],
-    ...(far ? [['Direktur', 'Hendra Kusuma', '72 jam']] : []),
-    ['Finance', 'Nisa Putri', 'Notifikasi'],
-  ];
+  const far = amount > defaults.limit;
+  const route = defaults.steps.slice(0, far ? 3 : 2).map(({ hours }, i) => {
+    const [name, role] = people[i + 1];
+    return [role, name, `${hours} jam`];
+  });
   return (
     <div className="intro">
       <header>
@@ -41,13 +42,14 @@ export default function Landing({ mode }: { mode: 'local' | 'cloud' | 'postgres'
         <a href="#simulasi" className="wide-link">
           Simulasi
         </a>
-        <a href="#tur">Tur produk</a>
-        <a href="#video" className="wide-link">
-          Video
-        </a>
-        <Link className="entry" href={accounts ? '/akun' : mode === 'local' ? '/' : '/dashboard'}>
-          {accounts ? 'Masuk' : mode === 'local' ? 'Buka aplikasi' : 'Dashboard'}{' '}
-          <ArrowUpRight size={18} />
+        <a href="#tur" className="wide-link">Tur produk</a>
+        <a href="#panduan" className="guide-link">Panduan</a>
+        <a href="#perusahaan" className="wide-link">Perusahaan</a>
+        <Link className="entry" href={signedIn ? '/' : '/login'}>
+          {signedIn ? 'Ruang kerja' : 'Login'}
+        </Link>
+        <Link className="entry demo-entry" href="/dashboard">
+          Try Demo <ArrowUpRight size={17} />
         </Link>
       </header>
       <main>
@@ -63,15 +65,13 @@ export default function Landing({ mode }: { mode: 'local' | 'cloud' | 'postgres'
               dan memantau tenggatnya.
             </p>
             <div className="pitch-actions">
-              <Link className="start" href={accounts ? '/akun?mode=signup' : '/dashboard'}>
-                {accounts ? 'Buat akun' : 'Buka dashboard demo'} <ArrowUpRight size={20} />
+              <Link className="start" href={accounts ? '/daftar' : '#panduan'}>
+                {accounts ? 'Buat akun' : 'Panduan peran'} <ArrowUpRight size={20} />
               </Link>
               {accounts ? (
-                <Link href="/dashboard">Coba demo</Link>
+                <a href="#panduan">Panduan peran</a>
               ) : (
-                <a href="#video">
-                  <Play size={16} /> Lihat video
-                </a>
+                <a href="#tur">Lihat tur produk</a>
               )}
             </div>
           </div>
@@ -116,19 +116,22 @@ export default function Landing({ mode }: { mode: 'local' | 'cloud' | 'postgres'
                       <span>{role}</span>
                     </div>
                     <span className="duration">
-                      {role === 'Finance' ? <Bell size={16} /> : <Clock3 size={16} />}
+                      <Clock3 size={16} />
                       {duration}
                     </span>
                   </li>
                 ))}
               </ol>
+              <p className="row finance-notice">
+                <Bell size={16} />{people[4][0]} (Finance) menerima notifikasi setelah persetujuan akhir.
+              </p>
               <p>
-                {far
+                Contoh kebijakan perusahaan: {far
                   ? 'Di atas Rp10 juta, Direktur juga perlu menyetujui.'
                   : 'Sampai Rp10 juta, Manajer memberi persetujuan akhir.'}
               </p>
               <Link className="try-demo" href="/dashboard">
-                Coba di dashboard <ArrowUpRight size={17} />
+                Coba di dashboard demo <ArrowUpRight size={17} />
               </Link>
             </div>
           </section>
@@ -170,36 +173,28 @@ export default function Landing({ mode }: { mode: 'local' | 'cloud' | 'postgres'
             </div>
           </div>
         </section>
-        <section id="video">
+        <Guide />
+        <section id="perusahaan">
           <div>
-            <h2>Dari Rizky ke Finance</h2>
-            <p>
-              Ikuti pengajuan monitor Rp12 juta dalam 26 detik. Lihat tiga persetujuan,
-              pemberitahuan untuk Finance, dan hasilnya di Ringkasan.
-            </p>
-            <a href="/alur.mp4" download>
-              Unduh video
-            </a>
+            <h2>Sudah diundang?</h2>
+            <p>Gunakan email yang diundang Admin. Pilih <b>Gabung perusahaan</b> saat pertama masuk atau buka <b>Pengaturan</b> jika sudah punya ruang kerja.</p>
+            <Link className="try-demo" href={signedIn ? '/ruang-kerja/pengaturan' : '/login'}>
+              {signedIn ? 'Buka pengaturan' : 'Masuk ke akun'} <ArrowUpRight size={17} />
+            </Link>
           </div>
-          <video
-            controls
-            muted
-            playsInline
-            preload="none"
-            poster="/form.jpg"
-            width={1440}
-            height={960}
-            aria-label="Tur tanpa suara: pengajuan monitor senilai dua belas juta rupiah"
-            src="/alur.mp4"
-          >
-            <a href="/alur.mp4">Unduh video demo</a>
-          </video>
+          <div>
+            <h3>Periksa undangan sebelum bergabung</h3>
+            <p>Masukkan kode undangan lokal atau ID ruang kerja cloud dari Admin. Cocokkan perusahaan, ID, peran dan atasan sebelum memilih <b>Terima undangan</b>.</p>
+            <h3>Menyiapkan perusahaan baru?</h3>
+            <p>Pilih <b>Daftarkan perusahaan baru</b> untuk menjadi Admin dan mengundang tim. Dua perusahaan bernama sama tetap memiliki data terpisah.</p>
+          </div>
         </section>
       </main>
       <footer>
-        <Link href={accounts ? '/akun' : mode === 'local' ? '/' : '/dashboard'}>
-          {accounts ? 'Masuk ke Alur' : 'Buka Alur'} <ArrowUpRight />
+        <Link href={signedIn ? '/' : '/login'}>
+          {signedIn ? 'Buka ruang kerja' : 'Login ke Alur'} <ArrowUpRight />
         </Link>
+        <Link href="/dashboard">Try Demo <ArrowUpRight size={17} /></Link>
         <a href="#simulasi">Ulangi simulasi ↑</a>
       </footer>
     </div>

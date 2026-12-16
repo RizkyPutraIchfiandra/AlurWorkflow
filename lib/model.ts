@@ -147,14 +147,12 @@ export function latest(view: View) {
 }
 export function route(view: View, c: Version['config'], amount: number) {
   const steps = c.conditional && amount <= c.limit ? c.steps.slice(0, -1) : c.steps;
-  return steps
-    .map((s) =>
-      s.user === 'direct'
-        ? 'Supervisor'
-        : (view.members.find((m) => m.id === s.user)?.role ??
-          (stages.includes(s.user) ? s.user : 'Penyetuju')),
-    )
-    .concat(c.finance ? ['Finance'] : []);
+  return steps.map((s) =>
+    s.user === 'direct'
+      ? 'Supervisor'
+      : (view.members.find((m) => m.id === s.user)?.role ??
+        (stages.includes(s.user) ? s.user : 'Penyetuju')),
+  );
 }
 export function edition(view: View, v: Version) {
   return view.versions.filter((x) => x.flow === v.flow && x.num <= v.num).length;

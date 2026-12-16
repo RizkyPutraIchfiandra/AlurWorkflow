@@ -7,7 +7,7 @@ test('pembelian besar melalui tiga keputusan sampai ke Finance', async ({ page }
     await actor.selectOption({ label });
     await expect(page.locator('.account .row')).toContainText(label.split(' · ')[1]);
   };
-  await switchAccount('Pemohon · Rizky Pratama');
+  await switchAccount('Pemohon · Maya Utami');
   await page.getByRole('button', { name: 'Pengajuan baru' }).click();
   await page.getByLabel('Nama barang').fill('Mesin potong UAT');
   await page.getByLabel('Estimasi total').fill('15000000');
@@ -28,6 +28,8 @@ test('pembelian besar melalui tiga keputusan sampai ke Finance', async ({ page }
   }
   await switchAccount('Finance · Nisa Putri');
   await expect(page.getByText('Finance diberi tahu')).toBeVisible();
+  await expect(page.locator('.track .done')).toHaveCount(3);
+  await expect(page.locator('.finance-notice')).toContainText('sudah tercatat');
   await expect(page.getByRole('heading', { name: 'Mesin potong UAT' })).toBeVisible();
 });
 
@@ -42,7 +44,7 @@ test('ponsel: pilih pengajuan lalu kembali ke daftar', async ({ page }) => {
 
 test('lampiran draf: tolak format yang salah, lalu unduh berkas yang valid', async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Akun demo').selectOption({ label: 'Pemohon · Rizky Pratama' });
+  await page.getByLabel('Akun demo').selectOption({ label: 'Pemohon · Maya Utami' });
   await page.getByRole('button', { name: 'Pengajuan baru' }).click();
   await page.getByLabel('Nama barang').fill('Kamera inspeksi UAT');
   const image = {
@@ -82,17 +84,16 @@ test('admin menerbitkan kolom wajib dan ambang baru tanpa mengubah versi lama', 
   await page.getByLabel('Wajib diisi').last().check();
   await page.getByRole('button', { name: 'Terbitkan versi 2' }).click();
   await expect(page.getByText('Versi baru diterbitkan.')).toBeVisible();
-  await actor.selectOption({ label: 'Pemohon · Rizky Pratama' });
+  await actor.selectOption({ label: 'Pemohon · Maya Utami' });
   await page.getByRole('button', { name: 'Pengajuan baru' }).click();
   await expect(page.getByLabel('Nomor anggaran')).toHaveAttribute('required', '');
   await page.getByLabel('Estimasi total').fill('5000000');
-  await expect(page.locator('.preview li b')).toHaveText(['Supervisor', 'Manajer', 'Finance']);
+  await expect(page.locator('.preview li b')).toHaveText(['Supervisor', 'Manajer']);
   await page.getByLabel('Estimasi total').fill('5000001');
   await expect(page.locator('.preview li b')).toHaveText([
     'Supervisor',
     'Manajer',
     'Direktur',
-    'Finance',
   ]);
-  await expect(page.locator('.preview li').last()).toContainText('Pemberitahuan');
+  await expect(page.locator('.preview .finance-notice')).toContainText('setelah persetujuan akhir');
 });

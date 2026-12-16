@@ -11,14 +11,14 @@ create schema auth;
 create function auth.uid() returns uuid language sql as $$select current_setting('alur.actor')::uuid$$;
 create function auth.jwt() returns jsonb language sql as $$select jsonb_build_object('email',current_setting('alur.email'))$$;
 SQL
-for migration in supabase/migrations/*{100_alur,300_workflows,400_directory}.sql; do sql < "$migration"; done
+for migration in supabase/migrations/*{100_alur,300_workflows,400_directory,600_invitations}.sql; do sql < "$migration"; done
 sql <<'SQL'
 set alur.actor='00000000-0000-4000-8000-000000000001';
 select public.alur_directory(null,'{"op":"create","name":"CI","zone":"Asia/Jakarta"}') as space \gset
 select public.alur_directory(:'space','{"op":"invite","name":"Ayu","role":"Supervisor","email":"ayu@example.org"}');
 set alur.actor='00000000-0000-4000-8000-000000000002';
 set alur.email='ayu@example.org';
-select public.alur_directory(:'space','{"op":"accept"}');
+select public.alur_join(:'space',public.alur_preview_invite(:'space'));
 set alur.actor='00000000-0000-4000-8000-000000000003';
 insert into alur.members(space,id,name,role,supervisor) values(:'space',auth.uid(),'Deni','Pemohon','00000000-0000-4000-8000-000000000002');
 select public.alur_write(:'space','{"op":"submit","id":"00000000-0000-4000-8000-000000000004","rev":0,"flow":"leave","version":2,"data":{"title":"Cuti","quantity":1,"amount":0,"reason":"Acara","extra":["2027-01-01","2027-01-02"],"files":[]}}');

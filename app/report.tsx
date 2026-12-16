@@ -1,12 +1,26 @@
 import { useState } from 'react';
 import { latest, code, statuses, money, type View } from '../lib/model';
 
+function duration(hours: number) {
+  if (hours < 1 / 60) return '< 1 menit';
+  if (hours < 1) return `${Math.round(hours * 60)} menit`;
+  return `${hours.toLocaleString('id-ID', { maximumFractionDigits: 1 })} jam`;
+}
+const shortDate = (value: string) => value.split('-').reverse().join('/');
+
 export function Report({ view: v, open }: { view: View; open: (id: string) => void }) {
   const [from, setFrom] = useState(''),
     [to, setTo] = useState(''),
     [flow, setFlow] = useState(''),
     [status, setStatus] = useState('');
   const space = v.spaces.find((s) => s.id === v.me.space)!;
+  const invalid = !!from && !!to && from > to;
+  const period = from && to ? `${shortDate(from)} – ${shortDate(to)}`
+    : from ? `Sejak ${shortDate(from)}`
+    : to ? `Sampai ${shortDate(to)}` : 'Semua tanggal';
+  const processes = latest(v);
+  const [exporting, setExporting] = useState(false);
+  const [error, setError] = useState('');
   const format = new Intl.DateTimeFormat('sv-SE', { timeZone: space.zone });
   const rows = v.requests
     .map((r) => {
@@ -41,7 +55,7 @@ export function Report({ view: v, open }: { view: View; open: (id: string) => vo
     'Status',
     'Diperbarui',
     'Total (Rp)',
-    'Jam hingga putusan',
+    'Durasi keputusan',
   ];
   async function excel() {
     const { Workbook } = await import('exceljs');
@@ -57,12 +71,16 @@ export function Report({ view: v, open }: { view: View; open: (id: string) => vo
         statuses[r.status],
         day,
         version.config.billable ? r.data.amount : null,
-        hours,
+        hours === null ? null : hours / 24,
       ]),
     );
     sheet.columns.forEach((c) => {
       c.width = 24;
     });
+    sheet.getColumn(7).numFmt = '[h]:mm:ss';
+    sheet.getColumn(6).numFmt = '#,##0';
+    sheet.getColumn(3).width = 46;
+    for (const index of [2, 3]) sheet.getColumn(index).alignment = { wrapText: true };
     const url = URL.createObjectURL(new Blob([await book.xlsx.writeBuffer()]));
     const link = document.createElement('a');
     link.href = url;
@@ -72,7 +90,7 @@ export function Report({ view: v, open }: { view: View; open: (id: string) => vo
   }
   return (
     <div className="report stack">
-      <div className="panel inset row flex-wrap filters">
+      <div className="panel inset filters">
         <label>
           Diperbarui sejak
           <input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
@@ -85,7 +103,7 @@ export function Report({ view: v, open }: { view: View; open: (id: string) => vo
           Proses
           <select value={flow} onChange={(e) => setFlow(e.target.value)}>
             <option value="">Semua proses</option>
-            {latest(v).map((x) => (
+            {processes.map((x) => (
               <option key={x.flow} value={x.flow}>
                 {x.config.name}
               </option>
@@ -103,21 +121,36 @@ export function Report({ view: v, open }: { view: View; open: (id: string) => vo
             ))}
           </select>
         </label>
-        <button className="primary" disabled={!rows.length} onClick={excel}>
-          Unduh Excel
-        </button>
-        <button className="btn" onClick={() => window.print()}>
-          Cetak / PDF
+        <button
+          className="btn"
+          disabled={!from && !to && !flow && !status}
+          onClick={() => {
+            setFrom('');
+            setTo('');
+            setStatus('');
+            setFlow('');
+            setError('');
+          }}
+        >
+          Reset filter
         </button>
       </div>
-      <h2>
-        {space.name} · {rows.length} pengajuan sesuai akses Anda
-      </h2>
-      <p>
-        {from || 'Awal'} — {to || 'Kini'} · {space.zone}. Waktu rata-rata sampai putusan:{' '}
-        {decided.length ? mean(decided).toFixed(1) + ' jam' : 'belum ada putusan'}.
-      </p>
-      {!rows.length ? (
+      <div className="between flex-wrap">
+        <div>
+          <h2>{space.name}</h2>
+          {!invalid && <p>Tanggal pembaruan: {period} · {space.zone}</p>}
+          <p>{processes.find(p => p.flow === flow)?.config.name ?? 'Semua proses'} · {statuses[status as keyof typeof statuses] ?? 'Semua status'} · Akses {v.me.role}</p>
+        </div>
+        <div className="row flex-wrap exports">
+          <button className="primary" disabled={!rows.length || exporting} onClick={async ()=>{
+            setExporting(true);setError('');
+            try {await excel();} catch {setError('Excel gagal dibuat. Coba unduh kembali.');} finally {setExporting(false);}
+          }}>{exporting ? 'Menyiapkan…' : 'Unduh Excel'}</button>
+          <button className="btn" disabled={!rows.length} onClick={() => window.print()}>Cetak / PDF</button>
+        </div>
+      </div>
+      {error && <p role="alert" className="danger">{error}</p>}
+      {invalid ? <p role="alert" className="danger">Tanggal akhir harus sama dengan atau setelah tanggal awal.</p> : !rows.length ? (
         <section className="panel empty">
           <h2>Tidak ada pengajuan pada pilihan ini.</h2>
           <p>
@@ -128,13 +161,19 @@ export function Report({ view: v, open }: { view: View; open: (id: string) => vo
         </section>
       ) : (
         <>
+          <dl className="report-totals panel inset">
+            <div><dt>Total pengajuan</dt><dd>{rows.length}</dd></div>
+            <div><dt>Menunggu persetujuan</dt><dd>{rows.filter(x=>x.r.status === 'pending').length}</dd></div>
+            <div><dt>Disetujui atau ditolak</dt><dd>{decided.length}</dd></div>
+            <div><dt>Rata-rata hingga keputusan</dt><dd>{decided.length ? duration(mean(decided)) : 'Belum ada keputusan'}</dd></div>
+          </dl>
           <div className="split">
             <section className="panel inset">
               <h2>Status pengajuan</h2>
               {Object.entries(statuses).map(([key, text]) => {
                 const count = rows.filter((x) => x.r.status === key).length;
                 return (
-                  <div className="line between" key={key}>
+                  <div className="line report-bar" key={key}>
                     {text}
                     <progress aria-label={text} max={rows.length || 1} value={count} />
                     <b>{count}</b>
@@ -147,21 +186,22 @@ export function Report({ view: v, open }: { view: View; open: (id: string) => vo
               <p>Termasuk waktu tunggu tugas yang masih aktif.</p>
               {!slow.length && <p className="empty">Belum ada tugas.</p>}
               {slow.map(({ step, hours }) => (
-                <div className="line between" key={step}>
+                <div className="line report-bar" key={step}>
                   Tahap {step + 1}
                   <progress
                     aria-label={`Tahap ${step + 1}`}
                     value={hours}
                     max={slow[0].hours || 1}
                   />
-                  <b>{hours.toFixed(1)} jam</b>
+                  <b>{duration(hours)}</b>
                 </div>
               ))}
-              {slow.length > 0 && <p>Waktu terlama di tahap {slow[0].step + 1}.</p>}
+              {slow.length > 1 && slow[0].hours > slow[1].hours && <p>Waktu terlama di tahap {slow[0].step + 1}.</p>}
             </section>
           </div>
           <div className="panel inset tablewrap">
             <table>
+              <caption>Daftar pengajuan</caption>
               <thead>
                 <tr>
                   {headers.map((x) => (
@@ -172,15 +212,15 @@ export function Report({ view: v, open }: { view: View; open: (id: string) => vo
               <tbody>
                 {rows.map(({ r, day, version, hours }) => (
                   <tr key={r.id}>
-                    <td>
+                    <td data-label={headers[0]}>
                       <button onClick={() => open(r.id)}>{code(r)}</button>
                     </td>
-                    <td>{version.config.name}</td>
-                    <td>{r.data.title}</td>
-                    <td>{statuses[r.status]}</td>
-                    <td>{day}</td>
-                    <td>{version.config.billable ? money(r.data.amount) : '—'}</td>
-                    <td>{hours?.toFixed(1) ?? '—'}</td>
+                    <td data-label={headers[1]}>{version.config.name}</td>
+                    <td data-label={headers[2]}>{r.data.title}</td>
+                    <td data-label={headers[3]}>{statuses[r.status]}</td>
+                    <td data-label={headers[4]}>{shortDate(day)}</td>
+                    <td data-label={headers[5]}>{version.config.billable ? money(r.data.amount) : '—'}</td>
+                    <td data-label={headers[6]}>{hours === null ? '—' : duration(hours)}</td>
                   </tr>
                 ))}
               </tbody>

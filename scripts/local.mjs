@@ -89,6 +89,7 @@ try {
       await db.query(readFileSync(name, 'utf8'));
     }
   }
+  await db.query(readFileSync('supabase/migrations/20261215000600_invitations.sql', 'utf8'));
   await db.query('commit');
   console.log(`PostgreSQL lokal siap di ${host}:${port}`);
 } finally {

@@ -2,8 +2,8 @@ import type { PGlite, Transaction } from '@electric-sql/pglite';
 import type { View } from './model';
 
 export const key = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-const people = [
-  ['Rizky Pratama', 'Pemohon'],
+export const people = [
+  ['Maya Utami', 'Pemohon'],
   ['Andi Wijaya', 'Supervisor'],
   ['Sari Lestari', 'Manajer'],
   ['Hendra Kusuma', 'Direktur'],
@@ -11,7 +11,7 @@ const people = [
   ['Rina Hartono', 'Admin'],
   ['Dewi Sari', 'Pemohon'],
   ['Bagus Putra', 'Pemohon'],
-];
+] as const;
 export const defaults = {
   limit: 10000000,
   steps: [

@@ -3,7 +3,20 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { client, directory, run } from '../lib/server';
-import { localAccounts, signInLocal, spaceCookie } from '../lib/postgres';
+import { localAccounts, pgPreview, signInLocal, spaceCookie } from '../lib/postgres';
+
+export type Invitation = {
+  company: string; space: string; name: string; role: string; supervisor: string | null; expires: string;
+};
+
+export async function previewInvitation(ticket: string): Promise<Invitation | null> {
+  if (!z.uuid().safeParse(ticket).success) return null;
+  if (localAccounts()) return pgPreview(ticket);
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY) return null;
+  const {data, error} = await (await client()).rpc('alur_preview_invite', {ticket});
+  if (error) throw error;
+  return data;
+}
 
 export async function manage(form: FormData) {
   const { space, actor, ...cmd } = Object.fromEntries(form);
@@ -32,10 +45,13 @@ export async function manage(form: FormData) {
   return '';
 }
 
+const failure = (error: { code?: string } | null) =>
+  error?.code && /^[a-z0-9_]+$/i.test(error.code) ? error.code : '1';
+
 export async function auth(form: FormData) {
   if (localAccounts()) {
-    if (form.get('op') !== 'signup') redirect('/akun');
-    redirect((await signInLocal(form, true)) ? '/' : '/akun?mode=signup&error=1');
+    if (form.get('op') !== 'signup') redirect('/login');
+    redirect((await signInLocal(form, true)) ? '/' : '/daftar?error=1');
   }
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_PUBLISHABLE_KEY) redirect('/');
   const db = await client();
@@ -46,10 +62,10 @@ export async function auth(form: FormData) {
     await db.auth.resetPasswordForEmail(email);
   } else if (password.length >= 10 && op === 'signup') {
     const { error } = await db.auth.signUp({ email, password });
-    if (error) redirect('/akun?mode=signup&error=1');
+    if (error) redirect(`/daftar?error=${encodeURIComponent(failure(error))}`);
   } else if (password.length >= 10 && op === 'update') {
     const { error } = await db.auth.updateUser({ password });
-    redirect(error ? '/akun?mode=update&error=1' : '/');
-  } else redirect('/akun?error=1');
-  redirect('/akun?sent=1');
+    redirect(error ? `/atur-kata-sandi?error=${encodeURIComponent(failure(error))}` : '/');
+  } else redirect('/login?error=1');
+  redirect('/login?sent=1');
 }

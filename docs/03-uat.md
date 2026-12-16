@@ -12,7 +12,7 @@ Mulai dari aturan versi 1, batas Rp10.000.000 dan SLA 24/48/72 jam. Gunakan [pan
 | U04 · BR03 | Manajer meminta revisi dengan alasan. Pemohon memperbaiki total dan mengirim ulang. | Proses kembali ke Supervisor. Alasan, nominal lama dan nominal baru dapat ditelusuri. |
 | U05 · BR03 | Coba tolak tanpa alasan, lalu berikan alasan dan tolak. | Alasan wajib diisi. Pengajuan yang ditolak tidak diteruskan ke Finance. |
 | U06 · BR03 | Pemohon membatalkan pengajuan yang masih menunggu. | Status Dibatalkan dan tugas aktif ditutup. |
-| U07 · BR04 | Buka tugas yang sama pada dua tab. Putuskan di tab pertama, lalu coba putuskan di tab kedua. | Hanya satu keputusan tercatat. Tab kedua menampilkan data baru atau menolak tindakan usang. |
+| U07 · BR04 | Di PostgreSQL lokal atau staging, buka tugas yang sama pada dua tab dengan akun penyetuju yang sama. Putuskan di tab pertama, lalu coba putuskan di tab kedua. | Hanya satu keputusan tercatat. Tab kedua menampilkan data baru atau menolak tindakan usang. Demo `/dashboard` memiliki data terpisah per tab sehingga tidak cocok untuk uji ini. |
 | U08 · BR04 | Buat PR di Nusantara Teknik. Pindah ke Lintas Karya. Kembali ke Nusantara Teknik sebagai pemohon lain. | PR tidak muncul pada kedua tampilan tersebut. |
 | U09 · BR05 | Buka tugas contoh yang sudah terlambat. Periksa notifikasi dan muat ulang dua kali. | Tugas tetap menunggu; pemberitahuan keterlambatan tidak berulang untuk tugas yang sama. |
 | U10 · Lampiran | Simpan draf dengan gambar valid, buka kembali, unduh, lalu coba berkas dengan format keliru. | Hasil unduhan sama dengan aslinya. Berkas yang salah ditolak dengan pesan yang jelas. |
@@ -22,7 +22,7 @@ Mulai dari aturan versi 1, batas Rp10.000.000 dan SLA 24/48/72 jam. Gunakan [pan
 
 | ID | Langkah | Hasil yang diharapkan |
 |---|---|---|
-| U12 · BR06 | Daftar, verifikasi email, pulihkan kata sandi dan masuk kembali. Buat perusahaan, undang Supervisor dan terima pada akun kedua. | Supervisor masuk ke perusahaan yang benar. Undangan terpakai hilang. |
+| U12 · BR06 | Di cloud, daftar, verifikasi email, pulihkan kata sandi dan masuk kembali. Buat perusahaan, undang Supervisor dan periksa undangan pada akun kedua sebelum menerima. | Pratinjau menampilkan perusahaan, ID dan peran yang benar. Supervisor bergabung dan undangan terpakai hilang. |
 | U13 · BR07 | Kirim cuti dengan tanggal terbalik, perbaiki lalu minta Supervisor menyetujui. | Tanggal terbalik ditolak. Cuti valid selesai tanpa nominal atau Finance. |
 | U14 · BR07 | Kirim lembur, aset, reimbursement, perjalanan dinas dan anggaran. | Dua proses pertama selesai di Supervisor, tiga lainnya di Manajer dan memberi tahu Finance. |
 | U15 · BR07 | Buat proses dengan kolom Topik. Geser Manajer sebelum Supervisor dan terbitkan. | Formulir baru memuat Topik dan urutan sesuai pratinjau. |

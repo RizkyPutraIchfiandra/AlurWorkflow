@@ -7,12 +7,17 @@ test.use({
 });
 
 test('rekam tur dari database simulasi baru', async ({ page }) => {
-  test.skip(process.env.ALUR_CAPTURE !== '1', 'Hanya untuk regenerasi media.');
+  const photos = process.env.ALUR_CAPTURE === 'photos';
+  test.skip(!photos && process.env.ALUR_CAPTURE !== '1', 'Hanya untuk regenerasi media.');
   test.setTimeout(60000);
-  const show = () => page.waitForTimeout(1900); // Durasi baca tiap adegan rekaman.
+  const show = async () => {
+    if (!photos) await page.waitForTimeout(1900); // Durasi baca tiap adegan rekaman.
+  };
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const shot = async (name: string) => {
+    await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
+    await page.evaluate(() => window.scrollTo(0, 0));
     await page.evaluate(() => document.fonts.ready.then(() => true));
     await page.screenshot({ path: `public/${name}.jpg`, quality: 93 });
   };
@@ -29,7 +34,7 @@ test('rekam tur dari database simulasi baru', async ({ page }) => {
   await page.getByText('Buat alur').waitFor();
   await shot('editor');
   await show();
-  await switchAccount('Pemohon · Rizky Pratama');
+  await switchAccount('Pemohon · Maya Utami');
   await page.getByRole('button', { name: 'Pengajuan baru' }).click();
   await page.getByLabel('Nama barang').pressSequentially('Monitor untuk tim desain', { delay: 65 });
   await page.getByLabel('Estimasi total').pressSequentially('12000000', { delay: 150 });

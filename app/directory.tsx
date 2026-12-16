@@ -2,7 +2,7 @@
 import { useContext, useState, useTransition } from 'react';
 import { Demo } from './demo-context';
 import { useRouter } from 'next/navigation';
-import { manage } from './account-actions';
+import { manage, previewInvitation, type Invitation } from './account-actions';
 import { stages, type View, type Member } from '../lib/model';
 
 function Action({
@@ -63,10 +63,54 @@ function Zone({ value = 'Asia/Jakarta' }) {
     </label>
   );
 }
-export function Onboard({ local = false }: { local?: boolean }) {
+function Join({local}: {local: boolean}) {
+  const [ticket, setTicket] = useState('');
+  const [preview, setPreview] = useState<Invitation | null>(null);
+  const [error, setError] = useState('');
+  const [busy, start] = useTransition();
+  return <div className="stack">
+    <p>Gunakan email yang diundang Admin. Nama perusahaan yang sama tidak otomatis menyatukan ruang kerja.</p>
+    <form className="stack" onSubmit={e => {
+      e.preventDefault();
+      start(async () => {
+        setError('');
+        try {
+          const invite = await previewInvitation(ticket);
+          setPreview(invite);
+          if (!invite) setError('Undangan tidak tersedia. Periksa email, kode, masa berlaku atau keanggotaan Anda.');
+        } catch { setError('Undangan belum dapat diperiksa. Coba lagi.'); }
+      });
+    }}>
+      <label>{local ? 'Kode undangan' : 'ID ruang kerja'}
+        <input required disabled={busy} value={ticket} onChange={e=>{setTicket(e.target.value.trim()); setPreview(null); setError('');}} />
+      </label>
+      {!preview && <button className="primary" disabled={busy}>Periksa undangan</button>}
+      {error && <p role="alert" className="danger">{error}</p>}
+    </form>
+    {preview && <Action op="accept" button="Terima undangan">
+      <input type="hidden" name="space" value={ticket} />
+      <input type="hidden" name="preview" value={JSON.stringify(preview)} />
+      <div className="invite-preview" role="status">
+        <h3>{preview.company}</h3>
+        <p>ID ruang kerja: {preview.space.slice(0,8)}</p>
+        <p>Nama: {preview.name}</p><p>Peran: {preview.role}</p>
+        {preview.supervisor && <p>Atasan langsung: {preview.supervisor}</p>}
+        <p>Berlaku sampai {new Date(preview.expires).toLocaleString('id-ID')}</p>
+      </div>
+    </Action>}
+  </div>;
+}
+
+export function Onboard({ local = false, simulated = false }: { local?: boolean; simulated?: boolean }) {
   return (
     <div className="stack">
-      <h2>Daftarkan perusahaan</h2>
+      {!simulated && <details open>
+        <summary>Gabung perusahaan</summary>
+        <Join local={local} />
+      </details>}
+      <details>
+      <summary>Daftarkan perusahaan baru</summary>
+      <p>Anda akan menjadi Admin. Buat ruang kerja ini hanya jika perusahaan belum terdaftar.</p>
       <Action op="create" button="Buat ruang kerja">
         <label>
           Nama perusahaan
@@ -78,14 +122,6 @@ export function Onboard({ local = false }: { local?: boolean }) {
         </label>
         <Zone />
       </Action>
-      <details>
-        <summary>Punya undangan?</summary>
-        <Action op="accept" button="Terima undangan">
-          <label>
-            {local ? 'Kode undangan' : 'ID ruang kerja'}
-            <input name="space" required pattern="[a-fA-F0-9-]{36}" />
-          </label>
-        </Action>
       </details>
     </div>
   );
@@ -102,7 +138,7 @@ export function Avatar({ person }: { person: string }) {
   );
 }
 
-export function AccountSettings({ view: v, local }: { view: View; local: boolean }) {
+export function AccountSettings({ view: v, local, simulated }: { view: View; local: boolean; simulated: boolean }) {
   const space = v.spaces.find((s) => s.id === v.me.space)!;
   return (
     <div className="split">
@@ -114,6 +150,8 @@ export function AccountSettings({ view: v, local }: { view: View; local: boolean
             <p>
               {v.me.role} · {space.name}
             </p>
+            <p>ID ruang kerja: {space.id.slice(0,8)}</p>
+            {v.me.supervisor && <p>Atasan langsung: {v.members.find(m => m.id === v.me.supervisor)?.name}</p>}
           </div>
         </div>
         <Action op="profile" view={v} button="Simpan profil">
@@ -121,7 +159,7 @@ export function AccountSettings({ view: v, local }: { view: View; local: boolean
             Nama tampilan
             <input name="name" maxLength={80} defaultValue={v.me.name} required />
           </label>
-          {!local && (
+          {!local && !simulated && (
             <label className="row">
               <input name="mail" type="checkbox" defaultChecked={v.me.mail} />
               Notifikasi email (cloud)
@@ -142,7 +180,7 @@ export function AccountSettings({ view: v, local }: { view: View; local: boolean
         )}
       </section>
       <section className="panel inset">
-        <Onboard local={local} />
+        <Onboard local={local} simulated={simulated} />
       </section>
     </div>
   );
@@ -236,12 +274,7 @@ export function Team({ view: v, demo }: { view: View; demo: boolean }) {
         <section className="panel inset stack">
           <h2>{demo ? 'Tambah anggota simulasi' : 'Undang anggota'}</h2>
           <Person v={v} demo={demo} />
-          {demo && (
-            <details>
-              <summary>Siapkan undangan</summary>
-              <Person v={v} demo={false} />
-            </details>
-          )}
+          {!demo && <p>ID ruang kerja: {v.me.space.slice(0,8)}. Penerima dapat mencocokkan ID ini sebelum bergabung.</p>}
           {v.invites[0]?.code ? (
             <p>
               Bagikan setiap kode hanya kepada penerimanya. Kode berlaku tujuh hari untuk email yang

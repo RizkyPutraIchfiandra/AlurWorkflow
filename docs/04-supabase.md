@@ -11,6 +11,7 @@ Gunakan proyek staging kosong. Di SQL Editor, jalankan sekali secara berurutan:
 3. [Mesin workflow](../supabase/migrations/20261215000300_workflows.sql) menambahkan proses, tahap fleksibel dan penomoran versi.
 4. [Direktori](../supabase/migrations/20261215000400_directory.sql) menambahkan onboarding dan pengaturan anggota.
 5. [Antrean email](../supabase/migrations/20261215000500_mail.sql) membutuhkan Vault, pg_net dan Cron. Periksa ketersediaan layanan sebelum memasang.
+6. [Pratinjau undangan](../supabase/migrations/20261215000600_invitations.sql) menampilkan perusahaan, peran dan atasan untuk email penerima, kemudian memeriksa ulang saat bergabung.
 
 Periksa hasil setiap migrasi sebelum melanjutkan. Biarkan skema `alur` internal. Jangan menjalankan seed PGlite di Supabase.
 
@@ -23,7 +24,7 @@ Aktifkan konfirmasi email dan tetapkan Site URL ke alamat HTTPS lingkungan yang 
 {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery
 ```
 
-Sesudah langkah 3, daftar di `/akun?mode=signup`, verifikasi lalu buat ruang kerja. Ikuti [panduan anggota](06-panduan.md). Tes pemulihan dengan email penguji dan kata sandi baru. Undangan keanggotaan memakai ID perusahaan yang dibagikan admin secara terpisah.
+Sesudah langkah 3, daftar di `/daftar`, verifikasi lalu buat ruang kerja. Ikuti [panduan anggota](06-panduan.md). Tes pemulihan dengan email penguji dan kata sandi baru. Undangan keanggotaan memakai ID perusahaan yang dibagikan admin secara terpisah.
 
 ## 3. Hubungkan aplikasi
 

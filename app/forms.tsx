@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { Plus, Trash2 } from 'lucide-react';
+import { Bell, Plus, Trash2 } from 'lucide-react';
 import {
   attachmentLimit,
   latest,
@@ -18,6 +18,14 @@ import type { Send } from './workspace';
 
 type Props = { view: View; send: Send; pending: boolean };
 type Config = Version['config'];
+
+function FinanceNotice() {
+  return (
+    <p className="row finance-notice">
+      <Bell size={16} />Finance menerima notifikasi setelah persetujuan akhir.
+    </p>
+  );
+}
 
 function Field({
   field,
@@ -182,6 +190,8 @@ function Entry({
         <h2>
           {config.name} · v{edition(view, version)}
         </h2>
+        {version.flow === 'leave' && <p>Cuti tahunan paling sedikit 12 hari kerja setelah 12 bulan bekerja terus-menerus. Konfirmasi saldo dan hari kerja dengan HR. Formulir ini tidak menghitung saldo.</p>}
+        {version.flow === 'extra' && <p>Pada hari kerja biasa, batas umum lembur adalah 4 jam sehari dan 18 jam seminggu. HR perlu memeriksa akumulasi jam, hari libur, ketentuan sektor, upah, perintah perusahaan dan persetujuan pekerja secara tertulis atau digital.</p>}
         {oldDraft && (
           <p role="alert">Formulir berubah. Buat pengajuan baru dengan versi terbaru.</p>
         )}
@@ -255,14 +265,11 @@ function Entry({
           {path.map((role, i) => (
             <li className="between" key={i}>
               <b>{role}</b>
-              <small>
-                {config.finance && i === path.length - 1
-                  ? 'Pemberitahuan'
-                  : `${config.steps[i].hours} jam`}
-              </small>
+              <small>{config.steps[i].hours} jam</small>
             </li>
           ))}
         </ol>
+        {config.finance && <FinanceNotice />}
         {config.conditional && (
           <p>Di atas {money(config.limit)}, ada satu tahap persetujuan tambahan.</p>
         )}
@@ -296,7 +303,7 @@ export function Builder(props: BuilderProps) {
   const current = list.find((v) => v.flow === flow);
   return (
     <div className="stack">
-      <div className="row flex-wrap">
+      <div className="row flex-wrap process-picker">
         <label>
           Proses
           <select value={flow} onChange={(e) => choose(e.target.value)}>
@@ -419,7 +426,7 @@ function Editor({
           <p>Seret tahap dan kolom atau gunakan tombol panah untuk mengurutkan.</p>
           {nodes.fields.map((stage, i) => (
             <div className="preview stack" key={stage.id} {...order('stage', i, nodes.move)}>
-              <div className="between">
+              <div className="between stage-actions">
                 <b>⠿ Tahap {i + 1}</b>
                 {arrows(i, steps.length, nodes.move)}
                 <button
@@ -510,7 +517,7 @@ function Editor({
               {['select', 'radio'].includes(types[i]?.type) && (
                 <label>
                   Opsi, dipisahkan koma
-                  <input required maxLength={500} {...register(`fields.${i}.options`)} />
+                  <textarea rows={2} required maxLength={500} {...register(`fields.${i}.options`)} />
                 </label>
               )}
               <div className="between">
@@ -558,8 +565,8 @@ function Editor({
               )}
             </li>
           ))}
-          {finance && <li>Notifikasi Finance</li>}
         </ol>
+        {finance && <FinanceNotice />}
         <h3>Pratinjau formulir</h3>
         {!types.length && <p>Formulir ini hanya memakai kolom standar.</p>}
         <fieldset disabled className="stack">

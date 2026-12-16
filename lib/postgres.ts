@@ -130,8 +130,19 @@ function asMember<T>(work: (db: PoolClient) => Promise<T>) {
   });
 }
 
+export function pgPreview(ticket: string) {
+  return asMember(async (db) => {
+    const result = await db.query('select public.alur_preview_invite($1) as preview', [ticket]);
+    return result.rows[0].preview;
+  });
+}
+
 export function pgDirectory(space: string | null, cmd: Record<string, unknown>) {
   return asMember(async (db) => {
+    if (cmd.op === 'accept') {
+      const result = await db.query<{ id: string }>('select public.alur_join($1,$2) as id', [space, cmd.preview]);
+      return result.rows[0].id;
+    }
     const result = await db.query<{ id: string }>('select public.local_directory($1,$2) as id', [
       space,
       cmd,

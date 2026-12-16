@@ -1,5 +1,5 @@
 'use client';
-import { useContext, useEffect, useState, useTransition } from 'react';
+import { useContext, useEffect, useRef, useState, useTransition } from 'react';
 import { Demo } from './demo-context';
 import { useRouter } from 'next/navigation';
 import {
@@ -52,6 +52,10 @@ const screens = {
   form: 'Formulir pengajuan',
 };
 type Screen = keyof typeof screens;
+const slugs: Record<Screen,string> = {
+  queue: 'kotak-masuk', mine: 'pengajuan-saya', all: 'pengajuan', summary: 'ringkasan',
+  notifications: 'notifikasi', settings: 'desain-alur', account: 'pengaturan', team: 'anggota', form: 'pengajuan-baru',
+};
 const name = (v: View, id: string | null) => v.members.find((m) => m.id === id)?.name ?? 'Sistem';
 const overdue = (v: View, r: Item) => !!r.task && Date.parse(r.task.due) <= Date.parse(v.now);
 function Logo() {
@@ -84,6 +88,20 @@ export default function Workspace({
   const [screen, setScreen] = useState<Screen>(home);
   const [selected, select] = useState('');
   const [menu, setMenu] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const menuClose = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const trigger = menuTrigger.current;
+    const desktop = window.matchMedia('(min-width: 1101px)');
+    const dismiss = () => setMenu(false);
+    menuClose.current?.focus();
+    desktop.addEventListener('change', dismiss);
+    return () => {
+      desktop.removeEventListener('change', dismiss);
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [menu]);
   const [filter, setFilter] = useState('');
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
@@ -104,7 +122,7 @@ export default function Workspace({
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
-  const item = rows.find((r) => r.id === selected) ?? rows[0];
+  const item = selected ? rows.find((r) => r.id === selected) : rows[0];
   const editing = requests.find((r) => r.id === selected);
   const unread = notices.filter((n) => !n.seen).length;
   const late = pool.filter((r) => overdue(v, r)).length;
@@ -137,15 +155,20 @@ export default function Workspace({
     };
   }, [url, publicKey, me.id, router]);
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (!document.hidden) {
-        if (demo) void demo.refresh();
-        else router.refresh();
-      }
-    }, 60000);
-    return () => clearInterval(timer);
-  }, [demo, router]);
-  function go(page: Screen, id = '') {
+    function refresh() {
+      if (document.hidden || pending) return;
+      if (demo) void demo.refresh();
+      else router.refresh();
+    }
+    const timer = setInterval(refresh, local ? 4000 : 60000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [demo, router, local, pending]);
+  const root = demo ? '/dashboard' : '/ruang-kerja';
+  function display(page: Screen, id = '') {
     setScreen(page);
     select(id);
     setFilter('');
@@ -153,6 +176,29 @@ export default function Workspace({
     setError('');
     setFeedback('');
     setMenu(false);
+  }
+  useEffect(() => {
+    function restore() {
+      const path = location.pathname;
+      const page = (Object.keys(slugs) as Screen[]).find(k => `${root}/${slugs[k]}` === path);
+      const allowed = page && (page !== 'queue' || home === 'queue') &&
+        (!['mine','form'].includes(page) || requester) && (page !== 'all' || !requester);
+      display(allowed ? page : home);
+      if (page && !allowed) history.replaceState(null, '', `${root}/${slugs[home]}`);
+    }
+    restore();
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, [root, home, requester]);
+  function go(page: Screen, id = '') {
+    const path = `${root}/${slugs[page]}`;
+    if (location.pathname !== path) history.pushState(null, '', path);
+    display(page,id);
+    window.scrollTo(0, 0);
+  }
+  function switchView(kind: 'actor'|'space', id: string) {
+    if (demo) history.replaceState(null, '', root);
+    start(() => change(kind,id));
   }
   const send: Send = (cmd, files) =>
     start(async () => {
@@ -167,7 +213,7 @@ export default function Workspace({
           return;
         }
         if (cmd.op === 'submit' || cmd.op === 'draft') go('mine', cmd.id);
-        else if (cmd.op !== 'read' && cmd.op !== 'publish') select('');
+        else if (cmd.op !== 'read' && cmd.op !== 'publish' && queue) select('');
         setFeedback(
           {
             approve: 'Persetujuan tercatat.',
@@ -195,16 +241,23 @@ export default function Workspace({
   );
   return (
     <div className="shell">
-      <div className="mobile">
+      <div className="mobile" inert={menu}>
         <Logo />
-        <button aria-label="Buka navigasi" onClick={() => setMenu(true)}>
+        <button ref={menuTrigger} aria-label="Buka navigasi" aria-controls="workspace-menu" aria-expanded={menu} onClick={() => setMenu(true)}>
           <Menu />
         </button>
       </div>
-      <aside className={menu ? 'open' : ''}>
+      <aside
+        id="workspace-menu"
+        className={menu ? 'open' : ''}
+        aria-label="Navigasi ruang kerja"
+        onKeyDown={(e) => {
+          if (menu && e.key === 'Escape' && !e.defaultPrevented) setMenu(false);
+        }}
+      >
         <div className="between">
           <Logo />
-          <button className="back" aria-label="Tutup navigasi" onClick={() => setMenu(false)}>
+          <button ref={menuClose} className="back" aria-label="Tutup navigasi" onClick={() => setMenu(false)}>
             <X />
           </button>
         </div>
@@ -213,11 +266,12 @@ export default function Workspace({
           <select
             aria-label="Workspace"
             value={me.space}
-            onChange={(e) => start(() => change('space', e.target.value))}
+            disabled={pending}
+            onChange={(e) => switchView('space', e.target.value)}
           >
             {v.spaces.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.name}
+                {s.name}{v.spaces.some(other => other.id !== s.id && other.name === s.name) && ` · ${s.id.slice(0,8)}`}
               </option>
             ))}
           </select>
@@ -242,7 +296,7 @@ export default function Workspace({
           {simulated ? (
             <label>
               Akun demo
-              <select value={me.id} onChange={(e) => start(() => change('actor', e.target.value))}>
+              <select disabled={pending} value={me.id} onChange={(e) => switchView('actor', e.target.value)}>
                 {v.members
                   .filter((m) => m.active)
                   .map((m) => (
@@ -266,11 +320,11 @@ export default function Workspace({
           </div>
         </div>
       </aside>
-      <main aria-busy={pending}>
+      <main aria-busy={pending} inert={menu}>
         {demo && (
           <p className="demo-note">
             <b>Dashboard demo</b> · Ganti peran lewat menu Akun demo. Data dan lampiran hanya di tab
-            ini, kembali ke awal saat halaman dimuat ulang.
+            ini, kembali ke awal saat halaman dimuat ulang. Gunakan data fiktif.
           </p>
         )}
         <header className={`between ${list ? 'inbox-banner' : ''}`}>
@@ -322,6 +376,7 @@ export default function Workspace({
         {list && (
           <div className={`split ${selected && item ? 'showDetail' : ''}`}>
             <section className="panel queue">
+              {selected && !item && <p className="message" role="status">Pengajuan ini tidak lagi ada di daftar. Pilih pengajuan lain.</p>}
               <div className="tools">
                 <div className="search">
                   <Search size={16} />
@@ -427,7 +482,10 @@ export default function Workspace({
             )}
           </div>
         )}
-        {screen === 'form' && requester && (
+        {screen === 'form' && requester && versions.length === 0 && (
+          <p className="message" role="status">Belum ada proses. Minta Admin menerbitkan alur terlebih dahulu.</p>
+        )}
+        {screen === 'form' && requester && versions.length > 0 && (
           <RequestForm
             view={v}
             item={editing}
@@ -455,6 +513,7 @@ export default function Workspace({
                 <button
                   key={n.id}
                   className="line between"
+                  disabled={!r && n.seen}
                   onClick={() => {
                     if (r) go(requester ? 'mine' : 'all', r.id);
                     if (!n.seen) send({ op: 'read', id: n.id });
@@ -478,7 +537,7 @@ export default function Workspace({
             )}
           </section>
         )}
-        {screen === 'account' && <AccountSettings view={v} local={local} />}
+        {screen === 'account' && <AccountSettings view={v} local={local} simulated={simulated} />}
         {screen === 'team' && <Team view={v} demo={simulated} />}
         {screen === 'summary' && (
           <Report
@@ -524,6 +583,7 @@ function Detail({
   const version = v.versions.find((ver) => ver.num === r.version)!;
   const cfg = version.config;
   const steps = route(v, cfg, data.amount);
+  const notified = r.events.some((event) => event.action === 'Finance diberi tahu');
   const active = task?.assignee === v.me.id;
   const owner = v.me.id === r.owner && ['pending', 'revision', 'draft'].includes(r.status);
   const admin = v.me.role === 'Admin' && task;
@@ -577,13 +637,22 @@ function Detail({
         {steps.map((s, i) => {
           const done = r.status === 'approved' || (task && task.step > i);
           return (
-            <li key={i} className={done ? 'done' : task?.step === i ? 'current' : ''}>
-              <span>{done ? <Check size={14} /> : i + 1}</span>
-              {s}
+            <li key={i} aria-current={task?.step === i ? 'step' : undefined} className={done ? 'done' : task?.step === i ? 'current' : ''}>
+              <span>{done ? <Check size={14} aria-label="Disetujui" /> : i + 1}</span>
+              {task?.step === i ? v.members.find(m=>m.id === task.assignee)?.role ?? s : s}
             </li>
           );
         })}
       </ol>
+      {cfg.finance && (
+        <p className="row finance-notice">
+          <Bell size={16} />
+          {notified ? 'Notifikasi untuk Finance sudah tercatat.'
+            : ['rejected', 'cancelled', 'approved'].includes(r.status)
+              ? 'Tidak ada notifikasi untuk Finance dalam riwayat.'
+              : 'Finance menerima notifikasi setelah persetujuan akhir.'}
+        </p>
+      )}
       {task && (
         <p className={overdue(v, r) ? 'danger' : ''}>
           {name(v, task.assignee)} · {overdue(v, r) ? 'Terlambat sejak' : 'Tenggat'}{' '}
