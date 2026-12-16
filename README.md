@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RizkyPutraIchfiandra/alur-workflow/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/RizkyPutraIchfiandra/alur-workflow/ci.yml?branch=main&amp;label=CI&amp;logo=github&amp;logoColor=white" alt="Status CI di main" /></a>
+  <a href="https://github.com/RizkyPutraIchfiandra/AlurWorkflow/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/RizkyPutraIchfiandra/AlurWorkflow/ci.yml?branch=main&amp;label=CI&amp;logo=github&amp;logoColor=white" alt="Status CI di main" /></a>
   <a href="tests/flow.test.ts"><img src="https://img.shields.io/badge/Tests-17_unit_dan_12_e2e-245eb9?logo=checkmarx&amp;logoColor=white" alt="17 unit test dan 12 tes browser lulus" /></a>
   <a href="package.json"><img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&amp;logoColor=white" alt="Next.js 16" /></a>
   <a href="package.json"><img src="https://img.shields.io/badge/React-19-087ea4?logo=react&amp;logoColor=white" alt="React 19" /></a>
