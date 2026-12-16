@@ -92,7 +92,7 @@ function Join({local}: {local: boolean}) {
       <input type="hidden" name="preview" value={JSON.stringify(preview)} />
       <div className="invite-preview" role="status">
         <h3>{preview.company}</h3>
-        <p>ID ruang kerja: {preview.space.slice(0,8)}</p>
+        <p>ID ruang kerja: {preview.space}</p>
         <p>Nama: {preview.name}</p><p>Peran: {preview.role}</p>
         {preview.supervisor && <p>Atasan langsung: {preview.supervisor}</p>}
         <p>Berlaku sampai {new Date(preview.expires).toLocaleString('id-ID')}</p>
@@ -150,7 +150,7 @@ export function AccountSettings({ view: v, local, simulated }: { view: View; loc
             <p>
               {v.me.role} · {space.name}
             </p>
-            <p>ID ruang kerja: {space.id.slice(0,8)}</p>
+            <p>ID ruang kerja: {space.id}</p>
             {v.me.supervisor && <p>Atasan langsung: {v.members.find(m => m.id === v.me.supervisor)?.name}</p>}
           </div>
         </div>
@@ -274,7 +274,7 @@ export function Team({ view: v, demo }: { view: View; demo: boolean }) {
         <section className="panel inset stack">
           <h2>{demo ? 'Tambah anggota simulasi' : 'Undang anggota'}</h2>
           <Person v={v} demo={demo} />
-          {!demo && <p>ID ruang kerja: {v.me.space.slice(0,8)}. Penerima dapat mencocokkan ID ini sebelum bergabung.</p>}
+          {!demo && <p>ID ruang kerja: {v.me.space}. Penerima dapat mencocokkan ID ini sebelum bergabung.</p>}
           {v.invites[0]?.code ? (
             <p>
               Bagikan setiap kode hanya kepada penerimanya. Kode berlaku tujuh hari untuk email yang
